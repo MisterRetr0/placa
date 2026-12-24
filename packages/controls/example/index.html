@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ejemplo de @placa/controls</title>
+    <link rel="icon" href="data:," />
+    <style>
+      body {
+        margin: 0;
+        padding: 24px 16px;
+        background: var(--placa-bg, #10262b);
+        color: var(--placa-ink, #d9eee9);
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 640px;
+        margin: 0 auto;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-start;
+        margin-block: 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Mandos</h1>
+      <p>
+        Arrastra una perilla hacia arriba o abajo, o enfoca su barra y usa las flechas, Inicio y
+        Fin.
+      </p>
+      <div id="knobs" class="row"></div>
+      <div id="switches" class="row"></div>
+      <div id="readouts" class="row"></div>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

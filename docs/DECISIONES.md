@@ -2,6 +2,12 @@
 
 Una entrada por decisión que cueste deshacer. La más reciente arriba. Formato: qué, por qué, qué se descartó.
 
+## 2026-12-24. La perilla se gira con arrastre lineal
+
+**Qué.** Arrastrar hacia arriba o a la derecha sube el valor; 200 px recorren todo el rango.
+**Por qué.** Es más estable en una perilla pequeña, sobre todo en el teléfono.
+**Descartado.** Seguir el ángulo del dedo alrededor del centro.
+
 ## 2026-12-24. El repositorio solo lleva lo del proyecto
 
 **Qué.** Se publican el código fuente, las pruebas, la documentación y lo necesario para compilar y desplegar. Las notas de trabajo y la configuración de herramientas personales se quedan en el equipo.
