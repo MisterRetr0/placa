@@ -1,0 +1,21 @@
+{
+  "name": "@placa/physics",
+  "version": "0.1.0",
+  "description": "Modelos físicos puros: péndulos, péndulo doble, carro, Chladni y Schrödinger 2D",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@placa/core": "0.1.0"
+  }
+}

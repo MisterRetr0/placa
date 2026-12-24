@@ -1,0 +1,15 @@
+# Decisiones
+
+Una entrada por decisión que cueste deshacer. La más reciente arriba. Formato: qué, por qué, qué se descartó.
+
+## 2026-12-24. Paquetes separados desde el inicio
+
+**Qué.** Los modelos viven en paquetes sin dependencias del navegador.
+**Por qué.** El proyecto quiere que otras personas tomen piezas y que los mismos modelos corran en barridos de cómputo.
+**Descartado.** Una sola aplicación con todo dentro: más rápida de empezar, imposible de reutilizar.
+
+## 2026-12-24. Neuroevolución antes que refuerzo profundo
+
+**Qué.** Caminar y manejar se aprenden evolucionando redes pequeñas.
+**Por qué.** Se entiende completo, corre en el navegador y se ve aprender en segundos.
+**Descartado por ahora.** PPO y similares. El entorno `reset / step / reward` de la fase 3 les deja la puerta abierta.

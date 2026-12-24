@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: Si usas Placa en una investigación, cítala así.
+title: 'Placa: simulaciones abiertas de física, agentes y neurociencia'
+type: software
+authors:
+  - alias: misterretr0
+version: 0.1.0
+date-released: 2026-12-24
+license: MIT
+repository-code: https://github.com/misterretr0/placa

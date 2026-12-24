@@ -1,0 +1,21 @@
+{
+  "name": "@placa/agents",
+  "version": "0.1.0",
+  "description": "Agentes que aprenden a caminar, manejar y comunicarse",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@placa/core": "0.1.0"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "name": "placa",
+  "version": "0.1.0",
+  "description": "Suite abierta de simulaciones de física, agentes y neurociencia :D",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "author": "misterretr0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/misterretr0/placa.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "prepare": "node scripts/prepare.mjs",
+    "build": "tsc -b packages/core packages/physics packages/agents packages/neuro",
+    "typecheck": "npm run build && tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "check": "npm run format:check && npm run typecheck && npm run lint && npm run test",
+    "example:sync": "npm run build && node examples/sincronia.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2"
+  }
+}
