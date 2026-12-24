@@ -1,0 +1,22 @@
+{
+  "name": "@placa/render",
+  "version": "0.1.0",
+  "description": "Escena Three.js, material radiográfico, estelas, cámara y cuadrícula deformable",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@placa/core": "0.1.0",
+    "three": "^0.188.0"
+  }
+}

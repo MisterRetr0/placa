@@ -1,0 +1,15 @@
+{
+  "name": "@placa/suite",
+  "version": "0.1.0",
+  "description": "La suite en el navegador: aquí se unen las piezas",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "@placa/controls": "0.1.0",
+    "@placa/core": "0.1.0",
+    "@placa/render": "0.1.0",
+    "@placa/sound": "0.1.0",
+    "three": "^0.188.0"
+  }
+}
