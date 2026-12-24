@@ -2,6 +2,12 @@
 
 Una entrada por decisión que cueste deshacer. La más reciente arriba. Formato: qué, por qué, qué se descartó.
 
+## 2026-12-24. Mezcla según la placa y sin MSAA
+
+**Qué.** Las placas oscuras suman luz con saturación suave; las claras la absorben como una tinción. El antialiasing del renderizador viene apagado y el material suaviza su propio borde.
+**Por qué.** Ninguna mezcla depende del orden de dibujo, y en gráfica integrada quitar MSAA bajó el costo por cuadro de 7.15 a unos 4.3 ms.
+**Descartado.** Mezcla aditiva en todas las placas (sobre fondo claro no se ve) y MSAA por defecto (un laboratorio con aristas puede pedirlo).
+
 ## 2026-12-24. La perilla se gira con arrastre lineal
 
 **Qué.** Arrastrar hacia arriba o a la derecha sube el valor; 200 px recorren todo el rango.
