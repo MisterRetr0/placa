@@ -2,6 +2,12 @@
 
 Una entrada por decisión que cueste deshacer. La más reciente arriba. Formato: qué, por qué, qué se descartó.
 
+## 2026-12-24. El repositorio solo lleva lo del proyecto
+
+**Qué.** Se publican el código fuente, las pruebas, la documentación y lo necesario para compilar y desplegar. Las notas de trabajo y la configuración de herramientas personales se quedan en el equipo.
+**Por qué.** Quien clona quiere el proyecto; más adelante habrá además versiones con instaladores y código fuente.
+**Descartado.** Publicar la carpeta de trabajo completa.
+
 ## 2026-12-24. Paquetes separados desde el inicio
 
 **Qué.** Los modelos viven en paquetes sin dependencias del navegador.

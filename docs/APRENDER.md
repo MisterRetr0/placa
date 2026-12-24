@@ -74,6 +74,6 @@ Una ruta para entender lo que hay debajo. Cada parada tiene una idea, un archivo
 
 **Romper.** Pon la mutación en 0 y luego en 1. Los dos extremos fallan, por motivos distintos.
 
-## Cómo usar a Claude para estudiar
+## Cómo usar una IA para estudiar
 
 Pídele que no te dé la respuesta primero: "Quiero entender por qué se vuelca el carro. Hazme preguntas hasta que lo deduzca y después revisa mi razonamiento con el código".

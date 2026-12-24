@@ -18,7 +18,6 @@
     "apps/*"
   ],
   "scripts": {
-    "prepare": "node scripts/prepare.mjs",
     "build": "tsc -b packages/core packages/physics packages/agents packages/neuro packages/render packages/sound packages/controls",
     "typecheck": "npm run build && tsc -p tsconfig.json && tsc -p tsconfig.web.json",
     "lint": "eslint .",
