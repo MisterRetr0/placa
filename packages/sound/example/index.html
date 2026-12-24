@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ejemplo de @placa/sound</title>
+    <link rel="icon" href="data:," />
+    <style>
+      body {
+        margin: 0;
+        padding: 24px 16px;
+        background: #10262b;
+        color: #d9eee9;
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 640px;
+        margin: 0 auto;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-block: 16px;
+      }
+      button {
+        min-width: 56px;
+        min-height: 48px;
+        padding: 0 16px;
+        border: 1px solid #6d918f;
+        border-radius: 8px;
+        background: #16333a;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+        box-shadow: 2px 3px 6px rgb(0 0 0 / 0.35);
+      }
+      input[type='range'] {
+        accent-color: #ff7d8e;
+        vertical-align: middle;
+      }
+      button:focus-visible {
+        outline: 2px solid #d9eee9;
+        outline-offset: 3px;
+      }
+      button[aria-pressed='true'] {
+        border: 3px solid #ff7d8e;
+        font-weight: 700;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Sonido</h1>
+      <p>Nada suena hasta que tocas un botón. Todo pasa por un limitador.</p>
+      <div class="row">
+        <button id="mute" type="button" aria-pressed="false">Silenciar</button>
+      </div>
+      <h2>Notas percutidas</h2>
+      <div id="notes" class="row"></div>
+      <div class="row"><button id="burst" type="button">200 golpes a la vez</button></div>
+      <h2>Voz continua</h2>
+      <div class="row">
+        <button id="drone" type="button" aria-pressed="false">Voz sostenida</button>
+      </div>
+      <p>
+        <label>Altura de la voz <input id="pitch" type="range" min="0" max="14" value="0" /></label>
+      </p>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
