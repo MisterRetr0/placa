@@ -97,7 +97,7 @@ Las órbitas son circulares, con la tercera ley de Kepler, y no hay choques ni a
 
 ## Placas
 
-Una placa son cinco colores: fondo, cuerpo, tinte y texto.
+Una placa son cuatro colores: fondo, cuerpo, tinte y texto.
 
 ```ts
 import { createStage, PALETTES } from '@placa/render';

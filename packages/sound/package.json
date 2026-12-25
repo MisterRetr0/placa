@@ -14,8 +14,5 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     }
-  },
-  "dependencies": {
-    "@placa/core": "0.1.0"
   }
 }

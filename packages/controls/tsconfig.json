@@ -6,6 +6,5 @@
     "tsBuildInfoFile": "dist/.tsbuildinfo",
     "lib": ["ES2023", "DOM", "DOM.Iterable"]
   },
-  "include": ["src"],
-  "references": [{ "path": "../core" }]
+  "include": ["src"]
 }

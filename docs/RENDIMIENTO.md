@@ -29,7 +29,7 @@ Se hicieron dos corridas seguidas; cada celda dice primera / segunda. Varían ba
 | 1440×900  | 144 / 99.5   | 7.4 / 21  | 6.1 / 8.4     | 2.7 / 1.7 |
 | 1920×1080 | 134.1 / 87.5 | 14 / 20.9 | 8.6 / 10.2    | 1.7 / 2.2 |
 
-La media queda por encima de 60 en las dos corridas. En la segunda, el 1 % más lento cae a unos 48 cuadros por segundo.
+La media queda por encima de 60 en las dos corridas. En la segunda, el 1 % más lento cae a unos 48 cuadros por segundo. Una tercera corrida aparte dio a 1920×1080 una media de 81.4 y un P99 de 27.8 ms, unos 36 cuadros por segundo en el 1 % más lento: ultra no sostiene 60 en todos los cuadros.
 
 ## Intel UHD Graphics
 

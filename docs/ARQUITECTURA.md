@@ -11,7 +11,7 @@ flowchart TB
     neuro[neuro] --> core
   end
   subgraph Sentidos [Sentidos: solo navegador]
-    render[render]
+    render[render] --> core
     sound[sound]
     controls[controls]
   end
@@ -31,7 +31,7 @@ interface Simulation {
 }
 ```
 
-Con eso un modelo ya se puede barrer con `sweep`. `DoublePendulum`, `LifNetwork` y `Kuramoto` ya lo cumplen. Los demás tienen `step` con parámetros propios y se adaptan en la fase 2, al construir su laboratorio.
+Con eso un modelo ya se puede barrer con `sweep`. `DoublePendulum`, `LifNetwork`, `Kuramoto`, `SpringGrid` y el frasco de la suite (`Vessel`) ya lo cumplen. Los demás tienen `step` con parámetros propios y se adaptan en la fase 2, al construir su laboratorio.
 
 ## El contrato de un laboratorio
 
@@ -75,6 +75,7 @@ interface LabInstance {
 | Carro          | 1/480 s            | Euler semi-implícito                |
 | Criaturas      | 1/240 s            | Euler semi-implícito                |
 | Cuadrícula     | 1/240 s            | Euler semi-implícito                |
+| Frasco         | 1/240 s            | Verlet de velocidad                 |
 | Schrödinger 2D | 0.2 (adimensional) | Visscher, estable si dt < 2/(4 + V) |
 | Neuronas LIF   | 1/10000 s o menos  | Solución exacta entre disparos      |
 
