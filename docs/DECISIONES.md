@@ -2,6 +2,18 @@
 
 Una entrada por decisión que cueste deshacer. La más reciente arriba. Formato: qué, por qué, qué se descartó.
 
+## 2026-12-24. Calidad: niveles fijos y un automático que prueba
+
+**Qué.** Cuatro niveles (bajo, medio, alto, ultra) que cambian partículas, resolución, grano, capas y estelas en caliente. El automático empieza en medio, no juzga los tres primeros segundos, en una gráfica integrada no pasa de alto, baja tras dos segundos seguidos por debajo de 55 cuadros por segundo y sube tras cinco por encima de 58; si el nivel nuevo falla, no lo reintenta antes de un minuto, y cada fallo duplica la espera. El antialiasing no cambia: ultra dibuja al doble de densidad y reduce.
+**Por qué.** En una pantalla de 60 Hz no se ve el margen libre, así que la única forma de saber si un nivel cabe es probarlo. Cambiar el MSAA obliga a crear otro contexto.
+**Descartado.** Medir el tiempo de GPU con `EXT_disjoint_timer_query` (no está en todos los navegadores).
+
+## 2026-12-24. El laboratorio vacío tiene su modelo en la app
+
+**Qué.** El frasco con esferas que chocan vive en `apps/suite/src/vessel.ts`, con pruebas de conservación.
+**Por qué.** Es una demostración de los tres paquetes, no un laboratorio del catálogo; en la fase 2 los choques vendrán de Rapier.
+**Descartado.** Meterlo en `@placa/physics`.
+
 ## 2026-12-24. Mezcla según la placa y sin MSAA
 
 **Qué.** Las placas oscuras suman luz con saturación suave; las claras la absorben como una tinción. El antialiasing del renderizador viene apagado y el material suaviza su propio borde.

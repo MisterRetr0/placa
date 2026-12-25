@@ -1,0 +1,64 @@
+# Rendimiento
+
+Medido el 2026-12-24 con la suite compilada, en un portátil con NVIDIA GeForce RTX 4050 Laptop GPU e Intel UHD Graphics (procesador Intel Core i5-12450HX), Windows 11 y pantalla de 144 Hz.
+
+## Cómo repetirlo
+
+```bash
+npm run build
+node scripts/measure.mjs carpeta-de-capturas --seconds=10
+```
+
+Necesita Chrome o Edge instalados. El guion compila la suite, la sirve, comprueba en cada corrida qué gráfica dibujó, mide, saca capturas y cierra el servidor. Con `--headed` abre ventanas visibles.
+
+Si Windows tiene una gráfica fijada para un navegador, las banderas `--force_low_power_gpu` y `--force_high_performance_gpu` no la cambian. En este equipo Chrome dibujaba siempre con la RTX, así que la Intel se midió con Edge.
+
+## Cómo leer las tablas
+
+- **Cuadros/s**: con refresco normal, tope de 144.
+- **P99**: el 1 % de los intervalos entre cuadros es más largo que esto. A 60 cuadros por segundo un cuadro dura 16.7 ms.
+- **ms por cuadro**: intervalo medio sin esperar al refresco; es lo que cuesta un cuadro completo.
+- **ms de CPU**: física, cuadrícula y órdenes de dibujo.
+
+Se hicieron dos corridas seguidas; cada celda dice primera / segunda. Varían bastante porque el equipo no estaba dedicado solo a medir.
+
+## Ultra en la RTX 4050 (3 000 000 de granos, densidad 2)
+
+| Tamaño    | Cuadros/s    | P99 (ms)  | ms por cuadro | ms de CPU |
+| --------- | ------------ | --------- | ------------- | --------- |
+| 1440×900  | 144 / 99.5   | 7.4 / 21  | 6.1 / 8.4     | 2.7 / 1.7 |
+| 1920×1080 | 134.1 / 87.5 | 14 / 20.9 | 8.6 / 10.2    | 1.7 / 2.2 |
+
+La media queda por encima de 60 en las dos corridas. En la segunda, el 1 % más lento cae a unos 48 cuadros por segundo.
+
+## Intel UHD Graphics
+
+| Nivel | Tamaño    | Cuadros/s    | P99 (ms)    | ms por cuadro | ms de CPU |
+| ----- | --------- | ------------ | ----------- | ------------- | --------- |
+| Bajo  | 1440×900  | 144 / 144    | 7.2 / 7.2   | 1.7 / 3.8     | 1.1 / 2.2 |
+| Bajo  | 1920×1080 | 144 / 144    | 7.2 / 7.1   | 1.7 / 4.5     | 1.0 / 2.9 |
+| Bajo  | 390×844   | 144 / 144    | 7.2 / 7.2   | 0.7 / 1.5     | 0.6 / 0.8 |
+| Medio | 1440×900  | 140.7 / 144  | 7.3 / 7.1   | 2.3 / 3.5     | 0.9 / 2.3 |
+| Medio | 1920×1080 | 138.2 / 144  | 14.1 / 7.2  | 3.5 / 3.5     | 1.3 / 3.0 |
+| Medio | 390×844   | 144 / 132    | 7.4 / 27.9  | 0.9 / 3.0     | 0.6 / 1.3 |
+| Alto  | 1440×900  | 129.7 / 11.2 | 14 / 326    | 5.6 / 6.2     | 2.9 / 2.0 |
+| Alto  | 1920×1080 | 86 / 85.1    | 20.8 / 14.3 | 6.9 / 7.9     | 3.4 / 3.8 |
+
+Bajo y medio llegan a 60 cuadros por segundo en los tres tamaños. La cifra de 11.2 en alto fue un atasco de esa corrida: repetida tres veces aparte dio 119.8, 123.4 y 119.1.
+
+Ultra no es para esta gráfica: forzado a mano da unos 13 cuadros por segundo a 1440×900.
+
+## El automático (45 s y 10 s de medida, 1440×900)
+
+| Gráfica   | Recorrido          | Cuadros/s     | P99 (ms) |
+| --------- | ------------------ | ------------- | -------- |
+| RTX 4050  | medio, alto, ultra | 111.3 / 120.3 | 21 / 21  |
+| Intel UHD | medio, alto        | 129.9 / 130.3 | 14 / 14  |
+
+En la integrada el automático no prueba ultra.
+
+## Sin comprobar
+
+- Teléfonos reales: 390×844 es el tamaño emulado en el portátil, con densidad 1.
+- Pantallas de 60 Hz: el automático solo se probó ahí con una pantalla simulada (`tests/quality.test.ts`).
+- Firefox y Safari.

@@ -4,7 +4,7 @@ Simulaciones abiertas de física, agentes que aprenden y neurociencia. Por amor 
 
 Placa está hecha de piezas sueltas. Puedes usar la suite completa o llevarte un solo modelo para tu propio simulador, tu clase o tu investigación.
 
-> Estado: los modelos funcionan y están probados. La suite visual está en construcción.
+> Estado: los modelos funcionan y están probados. La suite ya tiene un primer laboratorio de demostración; los demás vienen después.
 
 ## Probarla
 
@@ -14,6 +14,8 @@ cd placa
 npm install
 npm run check
 ```
+
+Para abrir la suite en el navegador: `npm run dev` y entra a la dirección que imprime (normalmente <http://localhost:5173>).
 
 ## Llevarse una pieza
 
