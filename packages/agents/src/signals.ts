@@ -91,6 +91,22 @@ export class SignalGame {
     return this.speakP[symbol];
   }
 
+  /** Copia de lo aprendido: la tabla de quien habla y luego la de quien escucha. */
+  exportWeights(): Float32Array {
+    return Float32Array.from([...this.speaker, ...this.listener].flatMap((row) => [...row]));
+  }
+
+  /** Recupera un lenguaje guardado con las mismas ideas y sonidos. */
+  importWeights(weights: Float32Array): void {
+    if (weights.length !== 2 * this.meanings * this.symbols) {
+      throw new Error('Ese lenguaje tiene otras ideas u otros sonidos :C');
+    }
+    let k = 0;
+    for (const row of [...this.speaker, ...this.listener]) {
+      row.set(weights.subarray(k, (k += row.length)));
+    }
+  }
+
   /** Techo teórico: con menos sonidos que ideas, alguna queda sin nombre :C */
   ceiling(noise: number): number {
     const share = Math.min(1, this.symbols / this.meanings);

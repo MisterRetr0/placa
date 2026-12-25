@@ -11,7 +11,7 @@ import { Network, nextGeneration, randomWeights, type Shape } from './network.js
 export const RAY_ANGLES = [-1.3, -0.75, -0.35, 0, 0.35, 0.75, 1.3] as const;
 export const RAY_RANGE = 5;
 export const DRIVER_DT = 1 / 60;
-const EPISODE_SECONDS = 40;
+export const DRIVER_EPISODE_SECONDS = 40;
 const POINTS = 260;
 const CAR_TRACK = 0.5;
 
@@ -72,9 +72,10 @@ export interface DriverWorld {
   topSpeed: number;
 }
 
-const SHAPE: Shape = { inputs: RAY_ANGLES.length + 1, hidden: 8, outputs: 2 };
+export const DRIVER_SHAPE: Shape = { inputs: RAY_ANGLES.length + 1, hidden: 8, outputs: 2 };
 
-export class DriverCar {
+/** El carro sin conductor: mira, recibe órdenes y rueda. */
+export class DriverBody {
   x: number;
   z: number;
   heading: number;
@@ -87,12 +88,9 @@ export class DriverCar {
   readonly rays = new Float32Array(RAY_ANGLES.length);
   private index = 0;
   private lastGain = 0;
-  private readonly senses = new Float32Array(SHAPE.inputs);
+  private readonly senses = new Float32Array(DRIVER_SHAPE.inputs);
 
-  constructor(
-    readonly brain: Network,
-    private readonly track: Track,
-  ) {
+  constructor(private readonly track: Track) {
     this.x = track.x[0];
     this.z = track.z[0];
     this.heading = track.headingAt(0);
@@ -118,21 +116,26 @@ export class DriverCar {
     });
   }
 
-  step(world: DriverWorld): void {
-    if (!this.alive) return;
-    const dt = DRIVER_DT;
+  /** Rayos y velocidad, escalados. El arreglo se reutiliza. */
+  sense(world: DriverWorld): Float32Array {
     this.look();
     const s = this.senses;
     this.rays.forEach((d, i) => (s[i] = (d / RAY_RANGE) * 2 - 1));
     s[RAY_ANGLES.length] = (this.left + this.right) / 2 / world.topSpeed;
-    const out = this.brain.think(s);
+    return s;
+  }
+
+  /** Avanza `DRIVER_DT` segundos. Cada rueda va de -1 (parada) a 1 (velocidad máxima). */
+  drive(world: DriverWorld, left: number, right: number): void {
+    if (!this.alive) return;
+    const dt = DRIVER_DT;
 
     // El motor no es mágico: la aceleración también sale del agarre : )
     const grip = world.grip * world.gravity;
     const wheel = (now: number, want: number) =>
       now + Math.max(-grip * dt, Math.min(grip * dt, want - now));
-    this.left = wheel(this.left, ((out[0] + 1) / 2) * world.topSpeed);
-    this.right = wheel(this.right, ((out[1] + 1) / 2) * world.topSpeed);
+    this.left = wheel(this.left, ((left + 1) / 2) * world.topSpeed);
+    this.right = wheel(this.right, ((right + 1) / 2) * world.topSpeed);
 
     const v = (this.left + this.right) / 2;
     let w = (this.right - this.left) / CAR_TRACK;
@@ -161,6 +164,22 @@ export class DriverCar {
   }
 }
 
+/** Un carro con su cerebro. */
+export class DriverCar extends DriverBody {
+  constructor(
+    readonly brain: Network,
+    track: Track,
+  ) {
+    super(track);
+  }
+
+  step(world: DriverWorld): void {
+    if (!this.alive) return;
+    const out = this.brain.think(this.sense(world));
+    this.drive(world, out[0], out[1]);
+  }
+}
+
 /** Autoescuela evolutiva :D */
 export class DrivingSchool {
   generation = 0;
@@ -179,11 +198,11 @@ export class DrivingSchool {
   ) {
     this.rng = createRng(seed);
     this.track = new Track(trackSeed);
-    this.enroll(Array.from({ length: size }, () => randomWeights(SHAPE, this.rng)));
+    this.enroll(Array.from({ length: size }, () => randomWeights(DRIVER_SHAPE, this.rng)));
   }
 
   private enroll(genomes: Float32Array[]): void {
-    this.cars = genomes.map((w) => new DriverCar(new Network(SHAPE, w), this.track));
+    this.cars = genomes.map((w) => new DriverCar(new Network(DRIVER_SHAPE, w), this.track));
   }
 
   /** Cambia de pista sin olvidar: ¿aprendieron a manejar o se la memorizaron? :o */
@@ -202,7 +221,7 @@ export class DrivingSchool {
     let active = false;
     for (const car of this.cars) {
       car.step(this.world);
-      if (car.alive && car.time < EPISODE_SECONDS) active = true;
+      if (car.alive && car.time < DRIVER_EPISODE_SECONDS) active = true;
     }
     if (active) return false;
     const scored = this.cars.map((c) => ({ weights: c.brain.weights, fitness: c.laps }));

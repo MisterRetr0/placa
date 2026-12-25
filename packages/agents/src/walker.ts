@@ -34,6 +34,8 @@ export interface WalkerWorld {
 
 export const WALKER_DT = 1 / 240;
 export const EPISODE_SECONDS = 8;
+/** La red decide cada 4 pasos: 60 veces por segundo, con el cuerpo a 240 : ) */
+export const DECISION_TICKS = 4;
 const NODE_MASS = 0.5;
 const CLOCK = 2 * Math.PI * 1.6; // ritmo interno, 1.6 pasos por segundo
 
@@ -105,44 +107,47 @@ export const brainShape = (body: Anatomy): Shape => ({
   outputs: body.muscles,
 });
 
-export class Walker {
+/** El cuerpo sin cerebro: siente, recibe órdenes y obedece a la física. */
+export class WalkerBody {
   readonly position: Float32Array;
   readonly velocity: Float32Array;
   private readonly force: Float32Array;
   private readonly senses: Float32Array;
-  private readonly command: Float32Array;
+  private readonly muscles: Float32Array;
   /** 1 si la pata toca el suelo. */
   readonly touching: Float32Array;
-  private tick = 0;
+  protected tick = 0;
 
-  constructor(
-    readonly body: Anatomy,
-    readonly brain: Network,
-  ) {
+  constructor(readonly body: Anatomy) {
     const n = body.nodes * 3;
     this.position = body.home.slice();
     this.velocity = new Float32Array(n);
     this.force = new Float32Array(n);
-    this.senses = new Float32Array(brain.shape.inputs);
-    this.command = new Float32Array(body.muscles);
+    this.senses = new Float32Array(brainShape(body).inputs);
+    this.muscles = new Float32Array(body.muscles);
     this.touching = new Float32Array(body.feet.length);
   }
 
-  step(world: WalkerWorld): void {
-    const { body, position: p, velocity: v, force: f } = this;
+  /** Lo que percibe ahora. El arreglo se reutiliza. */
+  sense(): Float32Array {
     const time = this.tick * WALKER_DT;
+    const s = this.senses;
+    s[0] = Math.sin(CLOCK * time);
+    s[1] = Math.cos(CLOCK * time);
+    s[2] = (this.height() - 0.8) * 3;
+    s[3] = this.pitch() * 3;
+    for (let i = 0; i < this.touching.length; i++) s[4 + i] = this.touching[i];
+    return s;
+  }
 
-    // La red decide 60 veces por segundo; el cuerpo se integra a 240 : )
-    if (this.tick % 4 === 0) {
-      const s = this.senses;
-      s[0] = Math.sin(CLOCK * time);
-      s[1] = Math.cos(CLOCK * time);
-      s[2] = (this.height() - 0.8) * 3;
-      s[3] = this.pitch() * 3;
-      for (let i = 0; i < this.touching.length; i++) s[4 + i] = this.touching[i];
-      const out = this.brain.think(s);
-      for (let i = 0; i < out.length; i++) this.command[i] += (out[i] - this.command[i]) * 0.35;
-    }
+  /** Orden para cada músculo, de -1 a 1. La siguen con retraso, como los de verdad : ) */
+  command(out: ArrayLike<number>): void {
+    for (let i = 0; i < out.length; i++) this.muscles[i] += (out[i] - this.muscles[i]) * 0.35;
+  }
+
+  /** Avanza la física `WALKER_DT` segundos con la última orden. */
+  advance(world: WalkerWorld): void {
+    const { body, position: p, velocity: v, force: f } = this;
     this.tick++;
 
     for (let i = 0; i < body.nodes; i++) {
@@ -157,7 +162,7 @@ export class Walker {
       const dy = p[b + 1] - p[a + 1];
       const dz = p[b + 2] - p[a + 2];
       const len = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-6;
-      const rest = s.muscle < 0 ? s.rest : s.rest * (1 + 0.24 * this.command[s.muscle]);
+      const rest = s.muscle < 0 ? s.rest : s.rest * (1 + 0.24 * this.muscles[s.muscle]);
       const rate =
         ((v[b] - v[a]) * dx + (v[b + 1] - v[a + 1]) * dy + (v[b + 2] - v[a + 2]) * dz) / len;
       const pull = (s.stiffness * (len - rest) + 14 * rate) / len;
@@ -224,6 +229,21 @@ export class Walker {
     const collapsed = this.height() < 0.45 ? 1 : 0;
     const score = this.distance() - 0.3 * Math.abs(this.drift()) - collapsed;
     return Number.isFinite(score) ? score : -100;
+  }
+}
+
+/** Una criatura: cuerpo y cerebro. */
+export class Walker extends WalkerBody {
+  constructor(
+    body: Anatomy,
+    readonly brain: Network,
+  ) {
+    super(body);
+  }
+
+  step(world: WalkerWorld): void {
+    if (this.tick % DECISION_TICKS === 0) this.command(this.brain.think(this.sense()));
+    this.advance(world);
   }
 }
 
