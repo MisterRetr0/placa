@@ -1,0 +1,200 @@
+/* Los colores los pone la placa: main.ts redefine estas tres variables : ) */
+:root {
+  --placa-bg: #10262b;
+  --placa-ink: #d9eee9;
+  --placa-dye: #ff7d8e;
+  --edge: color-mix(in srgb, var(--placa-ink) 30%, var(--placa-bg));
+}
+body {
+  margin: 0;
+  overflow: hidden;
+  background: var(--placa-bg);
+  color: var(--placa-ink);
+  font:
+    14px/1.4 system-ui,
+    sans-serif;
+}
+[hidden] {
+  display: none !important;
+}
+#view {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+:focus-visible {
+  outline: 2px solid var(--placa-ink);
+  outline-offset: 2px;
+}
+#view:focus-visible {
+  outline-offset: -4px;
+}
+
+#title {
+  position: fixed;
+  top: 12px;
+  left: 14px;
+  right: 14px;
+  pointer-events: none;
+  text-shadow: 0 0 6px var(--placa-bg);
+}
+#title h1 {
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: 0.04em;
+}
+#title p {
+  margin: 2px 0 0;
+  font-variant-numeric: tabular-nums;
+}
+
+button,
+select {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: var(--placa-bg);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+#bar {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  display: flex;
+  gap: 8px;
+}
+
+#panel {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  bottom: 12px;
+  box-sizing: border-box;
+  width: 340px;
+  padding: 12px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  /* Casi opaco y sin desenfoque: el texto se lee y no cuesta una pasada extra. */
+  background: color-mix(in srgb, var(--placa-bg) 92%, transparent);
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.row > * {
+  flex: 1;
+}
+#panel .placa-control {
+  padding: 8px;
+  box-shadow: none;
+}
+#panel .placa-knob {
+  width: auto;
+  min-width: 0;
+  flex-basis: 90px;
+}
+#panel .placa-readout {
+  min-width: 80px;
+}
+
+#plates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+#plates legend {
+  margin-bottom: 4px;
+  padding: 0;
+}
+/* Portaobjetos: la etiqueta es el botón y el radio sigue ahí para el teclado. */
+#plates label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  cursor: pointer;
+}
+#plates input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+#plates label:has(input:checked) {
+  border: 2px solid var(--placa-ink);
+  padding: 0 9px;
+  font-weight: 700;
+}
+#plates label:has(input:focus-visible) {
+  outline: 2px solid var(--placa-ink);
+  outline-offset: 2px;
+}
+.field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.field select {
+  flex: 1;
+}
+#gpu {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+#notice {
+  position: fixed;
+  top: 64px;
+  left: 12px;
+  box-sizing: border-box;
+  max-width: min(360px, calc(100% - 24px));
+  padding: 10px 12px;
+  border: 1px solid var(--edge);
+  border-left: 3px solid var(--placa-dye);
+  border-radius: 8px;
+  background: var(--placa-bg);
+  font-size: 13px;
+}
+#notice p {
+  margin: 0 0 6px;
+}
+#notice button {
+  min-height: 32px;
+}
+
+/* En pantallas angostas los mandos son una hoja de abajo, cerrada al abrir. */
+@media (max-width: 760px) {
+  #panel {
+    top: auto;
+    left: 8px;
+    right: 8px;
+    bottom: 64px;
+    width: auto;
+    max-height: 52vh;
+  }
+  /* Con la hoja abierta, la escena se encoge hacia arriba y se sigue viendo. */
+  .panel-open #view {
+    height: calc(100% - 52vh - 64px);
+  }
+  .panel-open #notice {
+    display: none;
+  }
+}

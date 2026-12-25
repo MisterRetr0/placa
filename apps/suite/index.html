@@ -4,8 +4,45 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Placa</title>
+    <link rel="icon" href="data:," />
   </head>
   <body>
+    <canvas
+      id="view"
+      tabindex="0"
+      role="img"
+      aria-label="Esferas translúcidas orbitan un núcleo esponjoso y chocan entre sí. Flechas para girar, más y menos para acercar, espacio para pausar."
+    ></canvas>
+
+    <header id="title">
+      <h1>Placa</h1>
+      <p id="status"></p>
+    </header>
+
+    <aside id="notice" role="status" hidden>
+      <p id="notice-text"></p>
+      <button id="notice-close" type="button">Entendido</button>
+    </aside>
+
+    <nav id="bar" aria-label="Controles rápidos">
+      <button id="sound" type="button">Activar sonido</button>
+      <button id="toggle" type="button" aria-controls="panel">Mandos</button>
+    </nav>
+
+    <section id="panel" aria-label="Mandos del laboratorio">
+      <div id="knobs" class="row"></div>
+      <div id="switches" class="row"></div>
+      <fieldset id="plates">
+        <legend>Placa</legend>
+      </fieldset>
+      <label class="field">
+        Calidad
+        <select id="quality"></select>
+      </label>
+      <div id="readouts" class="row"></div>
+      <p id="gpu"></p>
+    </section>
+
     <script type="module" src="./src/main.ts"></script>
   </body>
 </html>
