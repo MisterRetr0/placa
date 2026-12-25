@@ -2,6 +2,12 @@
 
 Una entrada por decisión que cueste deshacer. La más reciente arriba. Formato: qué, por qué, qué se descartó.
 
+## 2026-12-25. El Atlas calcula el mapa entero en cada cuadro y se mide contra un redondeo
+
+**Qué.** Cada píxel del mapa es un péndulo doble completo que avanza en todos los cuadros, con Runge-Kutta 4 de 1/240 s en WebGPU y de 1/120 s en el procesador. La referencia es `DoublePendulumField` (`@placa/physics`), que también es el respaldo. `scripts/compare-atlas.mjs` compara las dos con un control: la misma CPU guardando cada paso con 32 bits. La gráfica no puede errar más de 4 veces lo que yerra ese control hasta 1 s, ni derivar en energía, y desde los 10 s se compara el reparto de luces. `scripts/measure-flashes.mjs` cuenta destellos en pantalla en cualquier laboratorio, en las cinco placas y sus inversas. Los gemelos se dibujan tenues, sin lenteja del medio. Un cuadro calcula como mucho 1/24 s simulado: en un equipo que no alcanza, el mapa va en cámara lenta y su edad lo dice. Con `prefers-reduced-motion` abre en pausa a los 5 s, cuando la imagen quieta ya enseña el caos.
+**Por qué.** En el caos dos cálculos correctos se separan, así que comparar píxel por píxel a los 10 s no dice nada. Un primer control que solo redondeaba el arranque no servía: la gráfica redondea en cada paso. El mapa no destella, porque su luz va retrasada; los que destellaban eran los gemelos, que pasan en fila por el mismo sitio y llegaron a hacer parpadear el 37 % de un recuadro en las placas claras.
+**Descartado.** Repartir el mapa entre cuadros, que daría la cifra de 2048×2048 sin calcularla. Usar el `sin` de WGSL, que solo promete un error de 2⁻¹¹ y cambia con cada gráfica. Leer el estado de vuelta para dibujarlo.
+
 ## 2026-12-25. La arena se calcula en WebGPU y se mira en WebGL
 
 **Qué.** El escenario sigue en WebGL 2. `openCompute` y `ComputePicture` (`@placa/render`) abren un dispositivo de WebGPU y prestan un lienzo donde pinta; Three.js lo usa como textura sobre la placa. Los granos nunca vuelven al procesador: para medir baja un histograma de 65 números unas dos veces por segundo, sin esperar. Un laboratorio pide el dispositivo con `ctx.compute()`; si no hay, si se pierde o con `?backend=cpu`, la misma arena corre en `Cymatics` (`@placa/physics`), que es la referencia. `scripts/compare-cimatica.mjs` compara las dos. `ctx.setParam()` deja que un toque en la escena mueva su mando.

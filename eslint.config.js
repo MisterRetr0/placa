@@ -11,8 +11,15 @@ export default tseslint.config(
   },
   // Estos guiones mandan funciones a la página, donde sí hay ventana : )
   {
-    files: ['scripts/measure.mjs', 'scripts/compare-cimatica.mjs'],
-    languageOptions: { globals: { window: 'readonly', requestAnimationFrame: 'readonly' } },
+    files: ['scripts/measure*.mjs', 'scripts/compare-*.mjs'],
+    languageOptions: {
+      globals: {
+        window: 'readonly',
+        document: 'readonly',
+        performance: 'readonly',
+        requestAnimationFrame: 'readonly',
+      },
+    },
   },
   { rules: { '@typescript-eslint/consistent-type-imports': 'error', eqeqeq: 'error' } },
 );

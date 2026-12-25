@@ -18,6 +18,7 @@ Ficha de cada laboratorio: qué se juega, qué se ve, qué se oye y qué se mide
 - **Ver:** cada píxel es un péndulo doble completo simulado en la GPU, y su posición son sus dos ángulos iniciales. Lo liso es orden y lo granulado es caos. Al tocar un punto, ese péndulo se suelta al lado con sus gemelos.
 - **Oír:** una voz por gemelo: unísono mientras siguen juntos, disonancia al separarse.
 - **Medir:** cuánto creció la separación inicial.
+- **Cuidados:** el mapa entero se calcula en cada cuadro, sin repartirlo. Todos los péndulos salen a la vez y en reposo, así que con el tiempo el caos se vuelve grano parejo: «Soltar todos» empieza de nuevo. Un aumento vuelve a calcular la ventana desde el arranque y se pone al día en cámara rápida, hasta 20 s con WebGPU y 6 s en el procesador. La luz sigue a cada péndulo con 0.16 s de retraso y los gemelos son tenues, más en las placas claras: así ninguna zona grande destella más de tres veces por segundo. Lo único teñido es el péndulo elegido, en el mapa y al lado. Pasados unos segundos, un píxel caótico no predice a su péndulo de verdad: cualquier redondeo lo cambia. Lo que sí es cierto es dónde hay orden, dónde hay caos y cómo se reparten. La diferencia inicial va en la varilla de arriba, con los gemelos a los dos lados del elegido. Sin WebGPU, o con `?backend=cpu`, el mapa se calcula en el procesador con muchos menos péndulos.
 - **Inspiración:** [Double Pendulums are Chaoticn't](https://www.youtube.com/watch?v=dtjb2OhEQcU), de 2swap. Código, imagen y sonido propios.
 
 ### Carro diferencial

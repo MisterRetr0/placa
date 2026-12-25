@@ -22,9 +22,9 @@ Una ruta para entender lo que hay debajo. Cada parada tiene una idea, un archivo
 
 **Idea.** Dos arranques casi idénticos pueden terminar en lugares opuestos aunque las reglas sean exactas.
 
-**Leer.** La prueba "una diferencia mínima explota en el caos" en `tests/physics.test.ts`.
+**Leer.** La prueba "una diferencia mínima explota en el caos" en `tests/physics.test.ts`. En la suite, el laboratorio "Atlas del caos".
 
-**Romper.** Busca un par de ángulos que no se descontrole. Hay islas enteras.
+**Romper.** Busca un par de ángulos que no se descontrole. Hay islas enteras: en el Atlas son las zonas lisas. Aumenta una orilla y verás islas más chicas.
 
 ## 4. Vectores y fuerzas
 

@@ -61,6 +61,7 @@ Cada modelo se compara con algo conocido, y las pruebas corren en cada cambio.
 | -------------------- | ---------------------------------- | ------------------------------ |
 | Péndulos             | Energía sin fricción, 60 s         | Deriva de 8 × 10⁻⁹             |
 | Péndulo doble        | Energía en régimen caótico, 30 s   | Deriva de 4 × 10⁻¹⁰            |
+| Mapa del Atlas       | Energía media, 20 s a 1/240 s      | Deriva de 1 × 10⁻⁴ J/kg de 29  |
 | Carro en suelo ideal | Giro contra cinemática diferencial | 0.4286 y 0.4286 rad/s          |
 | Schrödinger 2D       | Probabilidad total                 | Error máximo de 3 %            |
 | Doble rendija        | Visibilidad de franjas             | 0.96; espiando las rendijas, 0 |

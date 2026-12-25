@@ -31,7 +31,7 @@ interface Simulation {
 }
 ```
 
-Con eso un modelo ya se puede barrer con `sweep`. `DoublePendulum`, `LifNetwork`, `Kuramoto`, `SpringGrid`, `PendulumArray`, `Cymatics` y el frasco de la suite (`Vessel`) ya lo cumplen. Los demás tienen `step` con parámetros propios y se adaptan en la fase 2, al construir su laboratorio.
+Con eso un modelo ya se puede barrer con `sweep`. `DoublePendulum`, `LifNetwork`, `Kuramoto`, `SpringGrid`, `PendulumArray`, `Cymatics`, `DoublePendulumField` y el frasco de la suite (`Vessel`) ya lo cumplen. Los demás tienen `step` con parámetros propios y se adaptan en la fase 2, al construir su laboratorio.
 
 ## El contrato de un laboratorio
 
@@ -101,6 +101,7 @@ Crea `apps/suite/src/labs/<nombre>/index.ts` con un `export default` de tipo `La
 | -------------- | ------------------ | ----------------------------------- |
 | Péndulos       | 1/240 s            | Runge-Kutta 4                       |
 | Péndulo doble  | 1/2000 s           | Runge-Kutta 4                       |
+| Mapa del Atlas | 1/240 s; CPU 1/120 | Runge-Kutta 4                       |
 | Carro          | 1/480 s            | Euler semi-implícito                |
 | Criaturas      | 1/240 s            | Euler semi-implícito                |
 | Cuadrícula     | 1/240 s            | Euler semi-implícito                |
@@ -118,4 +119,4 @@ Orden en que se busca velocidad, y solo después de medir:
 3. WebGPU: campos y partículas, donde cada celda hace lo mismo.
 4. WASM: contactos y cuerpos rígidos, con un motor ya probado.
 
-Una versión rápida siempre se compara con la versión simple, que se queda en el repo como referencia. La arena de Cimática lo hace así: `Sand` es la referencia, `labs/cimatica/gpu.ts` la rápida, y `node scripts/compare-cimatica.mjs` dice si se reparten igual.
+Una versión rápida siempre se compara con la versión simple, que se queda en el repo como referencia. La arena de Cimática lo hace así: `Sand` es la referencia, `labs/cimatica/gpu.ts` la rápida, y `node scripts/compare-cimatica.mjs` dice si se reparten igual. El mapa del Atlas también: `DoublePendulumField` es la referencia y el respaldo, y `node scripts/compare-atlas.mjs` compara péndulo a péndulo mientras se puede y después el reparto.

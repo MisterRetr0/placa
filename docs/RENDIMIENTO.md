@@ -113,6 +113,88 @@ Compara 200 000 granos en cinco ajustes de mandos y cinco momentos, de 0 a 960 p
 
 La CPU contra sí misma, con otra semilla, da hasta 0.0044. El tope del orden son 4 errores típicos y cambia en cada caso, de 0.0008 a 0.0096. Sin pasos, cuando el azar todavía no entra, D es de 0.00001 como mucho.
 
+## Atlas del caos
+
+Medido el 2026-12-25. Una corrida de 8 s por celda, con los mandos de fábrica, Tiempo en 1× y sin sonido. El respaldo en CPU se fuerza con `--backend=cpu`.
+
+### Mapa en WebGPU
+
+| Gráfica y nivel  | Tamaño    | Péndulos  | Cuadros/s | P99 (ms) | ms por cuadro | ms de CPU |
+| ---------------- | --------- | --------- | --------- | -------- | ------------- | --------- |
+| RTX 4050, ultra  | 1440×900  | 4 194 304 | 144       | 7.2      | 2.45          | 1.51      |
+| RTX 4050, ultra  | 1920×1080 | 4 194 304 | 144       | 7.1      | 2.63          | 1.07      |
+| Intel UHD, bajo  | 1440×900  | 147 456   | 139.3     | 13.9     | 5.50          | 1.81      |
+| Intel UHD, bajo  | 1920×1080 | 147 456   | 124.8     | 14.1     | 3.68          | 4.33      |
+| Intel UHD, bajo  | 390×844   | 147 456   | 144       | 7.2      | 3.64          | 1.21      |
+| Intel UHD, medio | 1440×900  | 200 704   | 121.7     | 14       | 4.66          | 1.60      |
+| Intel UHD, medio | 1920×1080 | 200 704   | 112.7     | 14.1     | 6.76          | 1.67      |
+| Intel UHD, medio | 390×844   | 200 704   | 144       | 7.1      | 4.56          | 1.29      |
+| Intel UHD, alto  | 1440×900  | 409 600   | 79.9      | 21       | 8.64          | 2.07      |
+| Intel UHD, alto  | 1920×1080 | 409 600   | 60.8      | 21.1     | 13.66         | 2.24      |
+
+La meta de ultra, 2048×2048 péndulos a 60 cuadros por segundo en la RTX, se cumple: 144, el tope de la pantalla. El mapa avanza entero, sin repartirlo entre cuadros, con Runge-Kutta 4 de 1/240 s. En 8 s de reloj la edad del mapa creció 1.000 segundos por segundo, igual que en medio en la Intel con los dos cálculos.
+
+Aquí los «ms por cuadro» también se quedan cortos: sin esperar al refresco, muchos cuadros no traen un paso nuevo. Si un equipo baja de 24 cuadros por segundo, el mapa va en cámara lenta en vez de pedir cada vez más pasos, y «Edad del mapa» cuenta solo lo calculado.
+
+### Respaldo en CPU
+
+| Gráfica y nivel  | Tamaño    | Péndulos | Cuadros/s | P99 (ms) | ms por cuadro | ms de CPU |
+| ---------------- | --------- | -------- | --------- | -------- | ------------- | --------- |
+| RTX 4050, ultra  | 1440×900  | 20 736   | 137       | 14       | 4.12          | 5.34      |
+| RTX 4050, ultra  | 1920×1080 | 20 736   | 134.3     | 13.9     | 3.23          | 5.47      |
+| Intel UHD, bajo  | 1440×900  | 9 216    | 144       | 7.2      | 4.08          | 5.05      |
+| Intel UHD, bajo  | 1920×1080 | 9 216    | 144       | 7.2      | 2.57          | 2.53      |
+| Intel UHD, bajo  | 390×844   | 9 216    | 144       | 7.4      | 1.75          | 3.80      |
+| Intel UHD, medio | 1440×900  | 16 384   | 143       | 7.4      | 3.04          | 3.50      |
+| Intel UHD, medio | 1920×1080 | 16 384   | 124.7     | 14.1     | 5.48          | 6.95      |
+| Intel UHD, medio | 390×844   | 16 384   | 143.4     | 7.1      | 3.37          | 4.44      |
+| Intel UHD, alto  | 1440×900  | 20 736   | 121.8     | 14.1     | 4.82          | 6.58      |
+| Intel UHD, alto  | 1920×1080 | 20 736   | 101.1     | 20.7     | 10.24         | 9.11      |
+
+Bajo y medio pasan de 60 cuadros por segundo en los tres tamaños con los dos cálculos, también en el 1 % más lento. Alto en la Intel los da de media, pero su 1 % más lento cae a unos 48.
+
+El automático llegó a ultra en la RTX con WebGPU (144). En la Intel con WebGPU probó alto y medio y se quedó en bajo (133.7), aunque medio, fijo, sostiene 121.7. Con el respaldo se quedó en bajo en la RTX (143.8) y en alto en la Intel (137). La corrida de la RTX es de cuando ultra tenía 25 600 péndulos en CPU; no llegó a probarlo.
+
+### ¿Calculan lo mismo?
+
+```bash
+node scripts/compare-atlas.mjs
+```
+
+Compara 128×128 péndulos en cuatro ventanas y seis momentos, de 0 a 20 s, contra la CPU de 64 bits. En el caos dos cálculos correctos se separan, así que hay un control: la misma CPU guardando cada paso con 32 bits. Hasta 1 s la gráfica no puede errar más de 4 veces lo que yerra el control, una por cada evaluación de Runge-Kutta. Desde los 10 s se compara el reparto de luces con D, la distancia de Kolmogórov-Smirnov, que dos corridas correctas pasan de 0.0215 una vez en mil.
+
+| Gráfica   | Comparaciones dentro | Peor D (tope 0.0215) |
+| --------- | -------------------- | -------------------- |
+| RTX 4050  | 24 de 24             | 0.0133               |
+| Intel UHD | 24 de 24             | 0.0115               |
+
+| Error mediano, en radianes | WebGPU     | Control    |
+| -------------------------- | ---------- | ---------- |
+| Mapa entero, 1 s           | 1.0 × 10⁻⁶ | 9.5 × 10⁻⁷ |
+| Zona de caos a 16×, 1 s    | 1.8 × 10⁻⁶ | 1.7 × 10⁻⁶ |
+| Zona de caos a 16×, 10 s   | 0.69       | 0.70       |
+| Zona de orden a 16×, 20 s  | 3.6 × 10⁻⁶ | 4.9 × 10⁻⁷ |
+
+El peor caso juzgado erró 1.9 veces lo del control. La energía deriva en promedio 1.2 × 10⁻⁴ J/kg en 20 s, igual en las dos, sobre una escala de 29. En la zona de caos, a los 10 s, solo el 8.3 % de los péndulos sigue a menos de 0.01 rad de su par, también en el control: el mapa es fiel como reparto, no péndulo a péndulo.
+
+### Destellos
+
+```bash
+node scripts/measure-flashes.mjs --lab=atlas --set=Tiempo:2 --set=Gemelos:12
+```
+
+Según la WCAG 2.3.1, un destello es un par de cambios opuestos de luminancia relativa de al menos 0.1, con el lado oscuro bajo 0.80. No puede haber más de tres por segundo en más de un cuarto de un recuadro de 341×256 píxeles. El guion mira la pantalla en cada cuadro, por celdas, y da el peor recuadro: qué parte pasa de tres destellos por segundo a la vez, y qué parte lo hace en algún momento del mismo segundo, que es más estricto. El tope es 25 %.
+
+| Caso, en la peor de las diez placas | A la vez (%) | En un segundo (%) |
+| ----------------------------------- | ------------ | ----------------- |
+| De fábrica                          | 3.9          | 4.4               |
+| Tiempo 2× y 12 gemelos              | 17.8         | 20.6              |
+| Lo mismo a 256×                     | 18.0         | 20.6              |
+| Lo mismo en CPU                     | 12.4         | 15.5              |
+| Lo mismo en ultra                   | 18.6         | 21.9              |
+
+Pasan las 50 combinaciones, medidas en la RTX a unos 143 cuadros por segundo (de 48 a 71 en CPU). Alguna celda suelta llega a 13 por segundo: son las puntas de los gemelos al pasar, y ocupan poca área. El mapa no destella, porque su luz sigue a los péndulos con 0.16 s de retraso.
+
 ## Frasco
 
 Se hicieron dos corridas seguidas; cada celda dice primera / segunda. Varían bastante porque el equipo no estaba dedicado solo a medir.
