@@ -4,7 +4,7 @@ Simulaciones abiertas de física, agentes que aprenden y neurociencia. Por amor 
 
 Placa está hecha de piezas sueltas. Puedes usar la suite completa o llevarte un solo modelo para tu propio simulador, tu clase o tu investigación.
 
-> Estado: los modelos funcionan y están probados. La suite ya tiene su catálogo, los laboratorios de péndulos y del carro, y una demostración; los demás laboratorios vienen después.
+> Estado: los modelos funcionan y están probados. La suite ya tiene su catálogo, laboratorios de péndulos, atlas del caos, carro, cimática y cuerpos, y una demostración; los demás laboratorios vienen después.
 
 ## Probarla
 
@@ -41,15 +41,15 @@ Los paquetes aún no están en npm. Mientras tanto, clona el repo o copia el arc
 
 ## Paquetes
 
-| Paquete           | Qué trae                                                         |
-| ----------------- | ---------------------------------------------------------------- |
-| `@placa/core`     | Azar reproducible, paso fijo, contrato común y barridos a CSV    |
-| `@placa/physics`  | Péndulos, péndulo doble, carro diferencial, Chladni, Schrödinger |
-| `@placa/agents`   | Caminar, manejar y comunicarse, con neuroevolución y refuerzo    |
-| `@placa/neuro`    | Neuronas de integración y disparo, y osciladores acoplados       |
-| `@placa/render`   | Escena Three.js, cuerpos, estelas, placas y niveles de calidad   |
-| `@placa/sound`    | Notas percutidas, voces y escalas, sintetizadas con Web Audio    |
-| `@placa/controls` | Perillas, interruptores y lecturas accesibles                    |
+| Paquete           | Qué trae                                                       |
+| ----------------- | -------------------------------------------------------------- |
+| `@placa/core`     | Azar reproducible, paso fijo, contrato común y barridos a CSV  |
+| `@placa/physics`  | Péndulos, carro, cuerpos y choques, Chladni, Schrödinger       |
+| `@placa/agents`   | Caminar, manejar y comunicarse, con neuroevolución y refuerzo  |
+| `@placa/neuro`    | Neuronas de integración y disparo, y osciladores acoplados     |
+| `@placa/render`   | Escena Three.js, cuerpos, estelas, placas y niveles de calidad |
+| `@placa/sound`    | Notas percutidas, voces y escalas, sintetizadas con Web Audio  |
+| `@placa/controls` | Perillas, interruptores y lecturas accesibles                  |
 
 Las medidas de rendimiento de la suite están en [docs/RENDIMIENTO.md](docs/RENDIMIENTO.md).
 
@@ -63,6 +63,8 @@ Cada modelo se compara con algo conocido, y las pruebas corren en cada cambio.
 | Péndulo doble        | Energía en régimen caótico, 30 s   | Deriva de 4 × 10⁻¹⁰            |
 | Mapa del Atlas       | Energía media, 20 s a 1/240 s      | Deriva de 1 × 10⁻⁴ J/kg de 29  |
 | Carro en suelo ideal | Giro contra cinemática diferencial | 0.4286 y 0.4286 rad/s          |
+| Cuerpos (Rapier)     | Caída libre de 1 s                 | 4.915 y 4.905 m                |
+| Cuerpos (Rapier)     | Momento en un choque sin gravedad  | Cambia menos de 1 en 100 000   |
 | Schrödinger 2D       | Probabilidad total                 | Error máximo de 3 %            |
 | Doble rendija        | Visibilidad de franjas             | 0.96; espiando las rendijas, 0 |
 | Neurona LIF          | Frecuencia contra fórmula, 25 mV   | 49.2 y 49.2 Hz                 |

@@ -35,6 +35,7 @@ Ficha de cada laboratorio: qué se juega, qué se ve, qué se oye y qué se mide
 - **Ver:** esferas, cajas, cilindros y vértebras con su núcleo visible.
 - **Oír:** el golpe depende de la masa y del material.
 - **Medir:** energía cinética y número de golpes.
+- **Cuidados:** la lluvia deja caer un cuerpo cada 1.3 s y se puede apagar; «Lanzar» hace con el teclado lo que un toque en la placa. Hay un tope de cuerpos (30 en bajo, 45 en medio, 80 en alto, 150 en ultra): al pasarlo se va el más viejo. El núcleo está en el centro de masa, que con «Descentre» se corre hacia un lado. Solo se tiñe un cuerpo a la vez, el de un golpe fuerte, en rampa y con el limitador compartido. Las formas son piezas simples unidas (el arco de la vértebra solo se dibuja), la masa descentrada es un peso puntual, los rebotes los resuelve un motor de impulsos y la resistencia a rodar es inventada para que las esferas paren. Los materiales son valores típicos.
 
 ### Cimática
 

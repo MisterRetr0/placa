@@ -106,6 +106,7 @@ Crea `apps/suite/src/labs/<nombre>/index.ts` con un `export default` de tipo `La
 | Criaturas      | 1/240 s            | Euler semi-implícito                |
 | Cuadrícula     | 1/240 s            | Euler semi-implícito                |
 | Frasco         | 1/240 s            | Verlet de velocidad                 |
+| Cuerpos        | 1/120 s            | Impulsos (Rapier)                   |
 | Arena          | 1/120 s            | Paseo al azar, un vuelo cada 12     |
 | Schrödinger 2D | 0.2 (adimensional) | Visscher, estable si dt < 2/(4 + V) |
 | Neuronas LIF   | 1/10000 s o menos  | Solución exacta entre disparos      |

@@ -2,6 +2,21 @@
 
 Una entrada por decisión que cueste deshacer. La más reciente arriba. Formato: qué, por qué, qué se descartó.
 
+## 2026-12-25. Los cuerpos chocan con Rapier, en su versión determinista
+
+**Qué.** `RigidWorld` (`@placa/physics`) usa `@dimforge/rapier3d-deterministic-compat` 0.21 (Apache-2.0). El motor se baja con `import()` solo al crear un mundo; el WASM va dentro del JavaScript, así que funciona igual en Node y en Vite sin configurar nada. Paso fijo de 1/120 s.
+**Por qué.** Medido con Node 24 en el mismo equipo, 600 pasos de cajas y esferas en una bandeja:
+
+| Motor                      | ms por paso, 60 / 200 cuerpos | Cuerpos perdidos, 60 / 200 | Minificado / gzip (kB) | Última versión | Licencia   |
+| -------------------------- | ----------------------------- | -------------------------- | ---------------------- | -------------- | ---------- |
+| Rapier determinista 0.21.0 | 0.27 / 0.63                   | 0 / 0                      | 4266 / 1613            | 2026-09        | Apache-2.0 |
+| Rapier común 0.21.0        | 0.20 / 0.73                   | 0 / 0                      | 4235 / 1607            | 2026-09        | Apache-2.0 |
+| Jolt 1.1.2 (wasm-compat)   | 0.16 / 0.76                   | 0 / 0                      | 3922 / 937             | 2026-11        | MIT        |
+| cannon-es 0.20.0           | 0.77 / 2.4                    | 4 / 13                     | 120 / 35               | 2022-08        | MIT        |
+
+Todos repitieron el resultado en la misma máquina. La versión determinista de Rapier cuesta casi lo mismo que la común y promete, según su documentación, el mismo resultado entre equipos; aquí no se comprobó en dos equipos distintos. Su interfaz trae tipos y solo pide liberar el mundo.
+**Descartado.** Jolt: pesa bastante menos comprimido y corre parecido, así que es el relevo si el peso de Rapier molesta; pide destruir a mano cada objeto que se le pasa. cannon-es: es diminuto, pero no se publica desde 2022, dejó cuerpos atravesando el suelo y es unas tres veces más lento. El motor lo nombraba ya PLAN.md.
+
 ## 2026-12-25. El Atlas calcula el mapa entero en cada cuadro y se mide contra un redondeo
 
 **Qué.** Cada píxel del mapa es un péndulo doble completo que avanza en todos los cuadros, con Runge-Kutta 4 de 1/240 s en WebGPU y de 1/120 s en el procesador. La referencia es `DoublePendulumField` (`@placa/physics`), que también es el respaldo. `scripts/compare-atlas.mjs` compara las dos con un control: la misma CPU guardando cada paso con 32 bits. La gráfica no puede errar más de 4 veces lo que yerra ese control hasta 1 s, ni derivar en energía, y desde los 10 s se compara el reparto de luces. `scripts/measure-flashes.mjs` cuenta destellos en pantalla en cualquier laboratorio, en las cinco placas y sus inversas. Los gemelos se dibujan tenues, sin lenteja del medio. Un cuadro calcula como mucho 1/24 s simulado: en un equipo que no alcanza, el mapa va en cámara lenta y su edad lo dice. Con `prefers-reduced-motion` abre en pausa a los 5 s, cuando la imagen quieta ya enseña el caos.

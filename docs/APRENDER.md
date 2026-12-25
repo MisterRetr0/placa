@@ -34,6 +34,8 @@ Una ruta para entender lo que hay debajo. Cada parada tiene una idea, un archivo
 
 **Romper.** Pon el centro de masa a 0.75 m y toma una curva a 3 m/s. Calcula antes si va a volcar comparando `v²/r` con `g · ancho / (2 · altura)`.
 
+**Y además.** En el laboratorio "Cuerpos", pon Forma en esfera y Descentre en 80: ¿de qué lado quedan al parar? Lee `massProperties` en `packages/physics/src/rigid-shapes.ts`. Luego compara la goma con la madera: la altura de un rebote es la anterior por el cuadrado del coeficiente de restitución.
+
 ## 5. Ondas y modos
 
 **Idea.** Un objeto que vibra tiene figuras favoritas. Cualquier vibración es una suma de ellas.

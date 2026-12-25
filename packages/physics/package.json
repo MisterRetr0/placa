@@ -16,6 +16,7 @@
     }
   },
   "dependencies": {
+    "@dimforge/rapier3d-deterministic-compat": "^0.21.0",
     "@placa/core": "0.1.0"
   }
 }

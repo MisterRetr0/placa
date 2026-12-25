@@ -195,6 +195,44 @@ Según la WCAG 2.3.1, un destello es un par de cambios opuestos de luminancia re
 
 Pasan las 50 combinaciones, medidas en la RTX a unos 143 cuadros por segundo (de 48 a 71 en CPU). Alguna celda suelta llega a 13 por segundo: son las puntas de los gemelos al pasar, y ocupan poca área. El mapa no destella, porque su luz sigue a los péndulos con 0.16 s de retraso.
 
+## Cuerpos
+
+Medido el 2026-12-25, con otros programas trabajando a la vez en el equipo. Una corrida de 8 s por celda, con los mandos de fábrica y sin sonido. A los pocos segundos de abrir hay unos 30 cuerpos.
+
+| Gráfica y nivel  | Tamaño    | Cuadros/s | P99 (ms) | ms por cuadro | ms de CPU |
+| ---------------- | --------- | --------- | -------- | ------------- | --------- |
+| RTX 4050, ultra  | 1440×900  | 144       | 7.2      | 1.73          | 2.26      |
+| RTX 4050, ultra  | 1920×1080 | 144       | 7.4      | 4.73          | 2.60      |
+| Intel UHD, bajo  | 1440×900  | 144       | 7.2      | 2.01          | 3.04      |
+| Intel UHD, bajo  | 1920×1080 | 143.9     | 7.2      | 2.72          | 3.46      |
+| Intel UHD, bajo  | 390×844   | 144       | 7.2      | 1.43          | 1.45      |
+| Intel UHD, medio | 1440×900  | 130.3     | 20.9     | 3.18          | 3.42      |
+| Intel UHD, medio | 1920×1080 | 142.7     | 7.3      | 4.98          | 3.96      |
+| Intel UHD, medio | 390×844   | 144       | 7.2      | 1.03          | 1.89      |
+| Intel UHD, alto  | 1440×900  | 143       | 7.3      | 3.83          | 4.10      |
+| Intel UHD, alto  | 1920×1080 | 102.7     | 14.2     | 6.61          | 4.73      |
+
+Con la bandeja en el tope de cada nivel, tras pulsar «Lanzar» 160 veces:
+
+| Gráfica y nivel  | Tamaño    | Cuerpos | Cuadros/s | P99 (ms) | ms de CPU |
+| ---------------- | --------- | ------- | --------- | -------- | --------- |
+| Intel UHD, bajo  | 1440×900  | 30      | 144       | 7.2      | 3.05      |
+| Intel UHD, bajo  | 1920×1080 | 30      | 137.7     | 14       | 2.56      |
+| Intel UHD, medio | 1440×900  | 45      | 143.9     | 7.1      | 3.48      |
+| Intel UHD, medio | 1920×1080 | 45      | 119.2     | 20.7     | 4.84      |
+| RTX 4050, ultra  | 1440×900  | 150     | 137       | 14       | 4.33      |
+| RTX 4050, ultra  | 1920×1080 | 150     | 125       | 14       | 8.30      |
+
+Bajo y medio pasan de 60 cuadros por segundo de media en los tres tamaños. En medio hubo corridas en que el 1 % más lento cayó a unos 48 cuadros por segundo; en otras de la misma celda no pasó de 14 ms. El automático llegó a ultra en la RTX (144) y a alto en la Intel (117.3).
+
+### Carga
+
+El motor de física va aparte y solo se baja al abrir «Cuerpos»: 4367 kB, 1677 kB comprimido. La carga inicial pasó de 624.5 a 628.7 kB (de 164.5 a 166.2 kB comprimido), por la ficha del laboratorio. La escena suma 13 kB. No se midió cuánto tarda en bajar por una red lenta.
+
+### Destellos
+
+`node scripts/measure-flashes.mjs --lab=cuerpos`, en medio y en la RTX: las diez placas pasan. La peor tuvo 5.3 % del recuadro a la vez y 7.3 % en un segundo, con un tope de 25 %.
+
 ## Frasco
 
 Se hicieron dos corridas seguidas; cada celda dice primera / segunda. Varían bastante porque el equipo no estaba dedicado solo a medir.
