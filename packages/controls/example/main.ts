@@ -1,5 +1,5 @@
-/** Dos perillas, un interruptor y una lectura: un péndulo sin dibujo : ) */
-import { createKnob, createReadout, createSwitch } from '@placa/controls';
+/** Dos perillas, una elección, un interruptor y una lectura: un péndulo sin dibujo : ) */
+import { createChoice, createKnob, createReadout, createSwitch } from '@placa/controls';
 
 const period = createReadout({ label: 'Período (ángulo pequeño)', unit: 's' });
 
@@ -23,6 +23,21 @@ const gravity = createKnob({
   onChange: () => update(),
 });
 
+// La gravedad en m/s². La elección solo mueve la perilla :D
+const place = createChoice({
+  label: 'Lugar',
+  options: [
+    { id: '9.8', label: 'Tierra' },
+    { id: '3.7', label: 'Marte' },
+    { id: '1.6', label: 'Luna' },
+  ],
+  value: '9.8',
+  onChange: (value) => {
+    gravity.set(Number(value));
+    update();
+  },
+});
+
 /** T = 2π·√(L/g), válida solo para oscilaciones pequeñas :C */
 function update(): void {
   period.set(2 * Math.PI * Math.sqrt(length.value / gravity.value));
@@ -42,6 +57,6 @@ const plate = createSwitch({
 });
 
 document.getElementById('knobs')?.append(length.element, gravity.element);
-document.getElementById('switches')?.append(plate.element);
+document.getElementById('switches')?.append(place.element, plate.element);
 document.getElementById('readouts')?.append(period.element);
 update();

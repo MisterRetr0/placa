@@ -76,6 +76,19 @@ describe('cámara', () => {
     for (let i = 0; i < seconds * fps; i++) orbit.update(1 / fps);
   };
 
+  it('cambia de pose de golpe, con sus propios límites', () => {
+    const orbit = new OrbitCamera({ distance: 10 });
+    orbit.setAspect(0.5);
+    orbit.rotate(1, 0.3);
+    orbit.enabled = false;
+    orbit.setPose({ distance: 4, azimuth: 0, polar: Math.PI / 2, target: [1, 2, 3] });
+    expect(orbit.camera.position.distanceTo(new Vector3(1, 2, 7))).toBeLessThan(1e-9);
+    expect([orbit.minDistance, orbit.maxDistance, orbit.enabled]).toEqual([1.8, 8.8, true]);
+    expect(orbit.camera.aspect).toBe(0.5);
+    orbit.update(1); // no queda ningún destino pendiente de la pose anterior
+    expect(orbit.camera.position.distanceTo(new Vector3(1, 2, 7))).toBeLessThan(1e-9);
+  });
+
   it('respeta los límites de distancia y de polo', () => {
     const orbit = new OrbitCamera({ distance: 10, minDistance: 5, maxDistance: 20 });
     orbit.zoom(0.001);

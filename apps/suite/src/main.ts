@@ -1,10 +1,10 @@
 /**
- * El laboratorio vacío: aquí se unen render, sonido y mandos : )
+ * El núcleo de la suite: lo común a todos los laboratorios : )
  *
- * La física vive en `vessel.ts`; este archivo solo la mira, la suena y la ajusta.
+ * Escenario, sonido, tiempo, placa, calidad y teclado. Qué se ve dentro lo decide el
+ * laboratorio que monta `host.ts`; aquí no se nombra ninguno.
  */
 import { createKnob, createReadout, createSwitch } from '@placa/controls';
-import { createRng, FixedStepper } from '@placa/core';
 import {
   AutoQuality,
   createStage,
@@ -15,92 +15,27 @@ import {
   QUALITY_LEVELS,
   QUALITY_NAMES,
   readGpu,
+  type Attractor,
   type QualityChoice,
   type QualityLevel,
 } from '@placa/render';
-import { createSoundEngine, noteFrequency } from '@placa/sound';
-import { SphereGeometry } from 'three';
+import { createSoundEngine } from '@placa/sound';
+import { Raycaster, Vector2 } from 'three';
 import { FlashLimiter } from './flash.js';
+import { LabHost } from './host.js';
+import { catalog } from './labs.js';
 import './style.css';
-import { Vessel, type Surface } from './vessel.js';
+import { listenTaps } from './tap.js';
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string): T =>
   document.getElementById(id) as T;
 
 const canvas = byId<HTMLCanvasElement>('view');
 const narrow = matchMedia('(max-width: 760px)');
-const stage = createStage({ canvas, orbit: { distance: 11.5, polar: 1.05 } });
+const stage = createStage({ canvas });
 const sound = createSoundEngine();
-
-// ── Modelo y cuerpos ──────────────────────────────────────────────────────────
-const vessel = new Vessel(createRng(7));
-const stepper = new FixedStepper(1 / 240);
-
-const core = stage.createBody({
-  geometry: new SphereGeometry(vessel.core, 64, 40),
-  shell: { trabeculae: 1.7 },
-  layers: [0.72, 0.5, 0.32],
-});
-const bodies = vessel.balls.map(({ radius }) =>
-  stage.createBody({
-    geometry: new SphereGeometry(radius, 40, 26),
-    layers: [0.7, 0.48, 0.3],
-  }),
-);
-const trails = bodies.map(() => stage.createTrail({ seconds: 6, points: 240 }));
-const dust = stage.createParticles({ inner: 1.5, outer: 4.6 });
-stage.add(dust, ...trails, core, ...bodies);
-stage.setAttractors([
-  { at: core, radius: vessel.core, depth: 2.4 },
-  ...vessel.balls.map(({ radius }, i) => ({ at: bodies[i], radius, depth: 0.5 + 1.4 * radius })),
-]);
-
-// ── Contactos: nota y tinte en el mismo cuadro ────────────────────────────────
-let time = 0;
-let tinted = 0;
-let dye = 0;
+// Uno solo para todos: cambiar de laboratorio no reinicia la cuenta : )
 const flashes = new FlashLimiter();
-let contacts = 0;
-const lastNote = vessel.balls.map(() => -1);
-/** Las esferas chicas suenan más agudas. */
-const degrees = vessel.balls.map(({ radius }) => Math.round((0.46 - radius) * 30));
-
-vessel.onContact = (ball: number, surface: Surface, speed: number) => {
-  contacts += 1;
-  if (time - lastNote[ball] > 0.08) {
-    lastNote[ball] = time;
-    sound.strike({
-      frequency: noteFrequency('pentatonic', degrees[ball] + (surface === 'core' ? -5 : 0), 330),
-      velocity: Math.min(1, speed / 3),
-      brightness: surface === 'ball' ? 0.75 : 0.4,
-      decay: surface === 'core' ? 1.8 : 1,
-    });
-  }
-  // Un solo tinte a la vez, y el límite de destellos se mide con el reloj real : )
-  if (speed > 0.5 && flashes.allow(performance.now() / 1000)) {
-    tinted = ball;
-    dye = 1;
-  }
-};
-
-function advance(dt: number): void {
-  stepper.advance(dt, (h) => {
-    time += h;
-    vessel.step(h);
-  });
-  vessel.balls.forEach(({ position }, i) => {
-    bodies[i].position.set(...position);
-    trails[i].push(bodies[i].position, dt);
-    bodies[i].setDye(i === tinted ? dye : 0);
-  });
-  dye *= Math.exp(-3 * dt);
-  core.rotation.y = time * 0.1;
-  dust.time = time;
-}
-
-// Abre ya en movimiento, con las estelas dibujadas.
-for (let i = 0; i < 360; i++) advance(1 / 60);
-contacts = 0;
 
 // ── Calidad ───────────────────────────────────────────────────────────────────
 const gpu = readGpu(stage.renderer.getContext());
@@ -115,33 +50,15 @@ let auto = new AutoQuality(level, ceiling);
 const meter = new FrameMeter();
 let fps = 0;
 const history: QualityLevel[] = [];
-let trailSeconds = 2.5;
-
-function applyTrails(): void {
-  for (const trail of trails) trail.setVisibleSeconds(trailSeconds * QUALITY[level].trail);
-}
 
 function applyQuality(next: QualityLevel): void {
   level = next;
   history.push(next);
-  const settings = QUALITY[next];
-  stage.setQuality(settings);
-  dust.grains = settings.particles;
-  core.setLayers(settings.layers);
-  for (const body of bodies) body.setLayers(settings.layers);
-  applyTrails();
+  stage.setQuality(QUALITY[next]);
+  host.instance?.onQuality?.(QUALITY[next], next);
 }
 
-// ── Mandos ────────────────────────────────────────────────────────────────────
-const pull = createKnob({
-  label: 'Atracción',
-  min: 0.1,
-  max: 2.5,
-  step: 0.1,
-  value: vessel.pull,
-  unit: '1/s²',
-  onChange: (value) => (vessel.pull = value),
-});
+// ── Mandos comunes ────────────────────────────────────────────────────────────
 let rate = 1;
 const speed = createKnob({
   label: 'Tiempo',
@@ -152,19 +69,7 @@ const speed = createKnob({
   unit: '×',
   onChange: (value) => (rate = value),
 });
-const trail = createKnob({
-  label: 'Estela',
-  min: 0.5,
-  max: 6,
-  step: 0.5,
-  value: trailSeconds,
-  unit: 's',
-  onChange: (value) => {
-    trailSeconds = value;
-    applyTrails();
-  },
-});
-byId('knobs').append(pull.element, speed.element, trail.element);
+byId('knobs').append(speed.element);
 
 // Quien pide menos movimiento decide cuándo empieza : )
 let paused = stage.reducedMotion;
@@ -227,9 +132,62 @@ select.addEventListener('change', () => {
 });
 
 const fpsReadout = createReadout({ label: 'Cuadros/s', format: (v) => v.toFixed(0) });
-const hitsReadout = createReadout({ label: 'Contactos', format: (v) => v.toFixed(0) });
-const energyReadout = createReadout({ label: 'Energía', unit: 'J' });
-byId('readouts').append(fpsReadout.element, hitsReadout.element, energyReadout.element);
+byId('readouts').append(fpsReadout.element);
+
+// ── Laboratorios ──────────────────────────────────────────────────────────────
+const host = new LabHost({
+  stage,
+  sound,
+  flash: () => flashes.allow(performance.now() / 1000),
+  level: () => level,
+  knobsBefore: speed.element,
+  extras: byId('extras'),
+  readouts: byId('readouts'),
+  message: (text) => (byId('lab-message').textContent = text),
+});
+
+const slides = new Map<string, HTMLInputElement>();
+for (const { id, name } of catalog.labs) {
+  const label = document.createElement('label');
+  const radio = document.createElement('input');
+  radio.type = 'radio';
+  radio.name = 'lab';
+  radio.addEventListener('change', () => (location.hash = id));
+  slides.set(id, radio);
+  label.append(radio, name);
+  byId('labs').append(label);
+}
+
+let current: string | undefined;
+function openFromAddress(): void {
+  const asked = location.hash.slice(1);
+  const lab = catalog.resolve(asked);
+  // Una dirección que no existe se corrige, sin dejar otra entrada en el historial : )
+  if (asked && asked !== lab.id) window.history.replaceState(null, '', `#${lab.id}`);
+  if (lab.id === current) return;
+  current = lab.id;
+  const slide = slides.get(lab.id);
+  if (slide) slide.checked = true;
+  byId('blurb').textContent = lab.blurb;
+  document.title = `Placa · ${lab.name}`;
+  canvas.setAttribute(
+    'aria-label',
+    `${lab.description} Flechas para girar, más y menos para acercar, espacio para pausar.`,
+  );
+  // Cada laboratorio cuesta distinto: el automático vuelve a juzgar desde cero.
+  if (choice === 'auto') auto = new AutoQuality(level, ceiling);
+  meter.reset();
+  void host.load(lab);
+}
+window.addEventListener('hashchange', openFromAddress);
+
+const raycaster = new Raycaster();
+const tapped = new Vector2();
+listenTaps(canvas, (x, y) => {
+  tapped.set((x / canvas.clientWidth) * 2 - 1, 1 - (y / canvas.clientHeight) * 2);
+  raycaster.setFromCamera(tapped, stage.camera);
+  host.instance?.onTap?.(raycaster.ray.clone());
+});
 
 // ── Sonido ────────────────────────────────────────────────────────────────────
 const soundButton = byId<HTMLButtonElement>('sound');
@@ -287,6 +245,7 @@ let last: number | undefined;
 let work = 0;
 let frames = 0;
 let cpuMs = 0;
+const NONE: readonly Attractor[] = [];
 
 function report(): void {
   const mode = choice === 'auto' ? ' (auto)' : '';
@@ -300,8 +259,11 @@ function frame(now: number): void {
   const elapsed = last === undefined ? 0 : now - last;
   last = now;
   const dt = Math.min(0.1, elapsed / 1000);
-  if (!paused) advance(dt * rate);
+  const lab = host.instance;
+  if (!paused) lab?.update(dt * rate);
+  stage.setAttractors(lab?.attractors?.() ?? NONE);
   stage.update(dt); // también en pausa: la cámara y la cuadrícula siguen vivas
+  lab?.draw?.();
   stage.render();
   work += performance.now() - start;
   frames += 1;
@@ -313,8 +275,7 @@ function frame(now: number): void {
     work = frames = 0;
     const next = choice === 'auto' ? auto.observe(stats) : undefined;
     if (next) applyQuality(next);
-    hitsReadout.set(contacts);
-    energyReadout.set(vessel.measure().energy);
+    host.measure();
     report();
   }
   requestAnimationFrame(frame);
@@ -326,8 +287,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 applyQuality(level);
-hitsReadout.set(contacts);
-energyReadout.set(vessel.measure().energy);
+openFromAddress();
 report();
 requestAnimationFrame(frame);
 
@@ -340,8 +300,14 @@ Object.assign(window, {
     history: [...history],
     fps,
     cpuMs,
-    particles: dust.grains,
+    lab: current,
+    ready: host.instance !== undefined,
+    // Lo que hay en la escena y en la tarjeta: sirve para cazar fugas al cambiar.
+    objects: stage.scene.children.length,
+    geometries: stage.renderer.info.memory.geometries,
+    particles: 0,
+    contacts: 0,
+    ...host.instance?.stats?.(),
     pixelRatio: stage.pixelRatio,
-    contacts,
   }),
 });

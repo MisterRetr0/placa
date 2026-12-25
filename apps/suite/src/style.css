@@ -107,7 +107,7 @@ select {
   min-width: 80px;
 }
 
-#plates {
+.slides {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -115,12 +115,12 @@ select {
   padding: 0;
   border: 0;
 }
-#plates legend {
+.slides legend {
   margin-bottom: 4px;
   padding: 0;
 }
 /* Portaobjetos: la etiqueta es el botón y el radio sigue ahí para el teclado. */
-#plates label {
+.slides label {
   position: relative;
   display: flex;
   align-items: center;
@@ -130,19 +130,19 @@ select {
   border-radius: 4px;
   cursor: pointer;
 }
-#plates input {
+.slides input {
   position: absolute;
   inset: 0;
   margin: 0;
   opacity: 0;
   cursor: pointer;
 }
-#plates label:has(input:checked) {
+.slides label:has(input:checked) {
   border: 2px solid var(--placa-ink);
   padding: 0 9px;
   font-weight: 700;
 }
-#plates label:has(input:focus-visible) {
+.slides label:has(input:focus-visible) {
   outline: 2px solid var(--placa-ink);
   outline-offset: 2px;
 }
@@ -154,6 +154,14 @@ select {
 }
 .field select {
   flex: 1;
+}
+#blurb,
+#lab-message {
+  margin: 0;
+}
+#lab-message:empty,
+#extras:empty {
+  display: none;
 }
 #gpu {
   margin: 0;

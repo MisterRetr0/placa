@@ -19,12 +19,14 @@ export interface OrbitOptions {
   maxPolar?: number;
   /** Apertura del lado corto de la pantalla, en grados. Por defecto 36. */
   fov?: number;
+  /** Punto que se mira, en unidades de la escena. Por defecto el origen. */
+  target?: readonly [number, number, number];
 }
 
 export type Gesture = 'idle' | 'press' | 'rotate' | 'pinch';
 
 /** Un dedo tiembla: hasta aquí es un toque, no un arrastre. En píxeles de CSS. */
-const SLOP = 6;
+export const TAP_SLOP = 6;
 /** Rapidez con la que alcanza su destino, en 1/s. */
 const EASE = 11;
 /** Un arrastre del alto del lienzo da media vuelta. */
@@ -39,20 +41,20 @@ export class OrbitCamera {
   readonly camera: PerspectiveCamera;
   /** Punto que se mira. Se puede mover en cualquier momento. */
   readonly target = new Vector3();
-  readonly minDistance: number;
-  readonly maxDistance: number;
-  readonly minPolar: number;
-  readonly maxPolar: number;
+  minDistance = 0;
+  maxDistance = 0;
+  minPolar = 0;
+  maxPolar = 0;
   /** Sin suavizado: la cámara va directo a su destino. */
   immediate = false;
 
-  private readonly fov: number;
-  private azimuth: number;
-  private polar: number;
-  private distance: number;
-  private goalAzimuth: number;
-  private goalPolar: number;
-  private goalDistance: number;
+  private fov = 36;
+  private azimuth = 0;
+  private polar = 0;
+  private distance = 0;
+  private goalAzimuth = 0;
+  private goalPolar = 0;
+  private goalDistance = 0;
   private active = true;
   private state: Gesture = 'idle';
   private readonly fingers = new Map<number, Finger>();
@@ -61,23 +63,35 @@ export class OrbitCamera {
   private listeners: AbortController | undefined;
 
   constructor(options: OrbitOptions = {}) {
-    const { distance = 8, azimuth = 0.5, polar = 1.15, fov = 36 } = options;
-    this.minDistance = options.minDistance ?? distance * 0.45;
-    this.maxDistance = options.maxDistance ?? distance * 2.2;
-    this.minPolar = options.minPolar ?? 0.12;
-    this.maxPolar = options.maxPolar ?? Math.PI - 0.12;
-    if (!(this.minDistance > 0 && this.maxDistance >= this.minDistance)) {
+    this.camera = new PerspectiveCamera();
+    this.setPose(options);
+  }
+
+  /**
+   * Coloca la cámara de golpe, con límites nuevos, y olvida los gestos a medias. Para pasar
+   * de una escena a otra; los valores que falten vuelven a los de fábrica : )
+   */
+  setPose(options: OrbitOptions = {}): void {
+    const { distance = 8, azimuth = 0.5, polar = 1.15, fov = 36, target = [0, 0, 0] } = options;
+    const minDistance = options.minDistance ?? distance * 0.45;
+    const maxDistance = options.maxDistance ?? distance * 2.2;
+    if (!(minDistance > 0 && maxDistance >= minDistance)) {
       throw new RangeError('La cámara necesita 0 < minDistance ≤ maxDistance');
     }
+    this.minDistance = minDistance;
+    this.maxDistance = maxDistance;
+    this.minPolar = options.minPolar ?? 0.12;
+    this.maxPolar = options.maxPolar ?? Math.PI - 0.12;
     this.fov = fov;
+    this.target.set(...target);
     this.goalAzimuth = this.azimuth = azimuth;
     this.goalPolar = this.polar = MathUtils.clamp(polar, this.minPolar, this.maxPolar);
-    this.goalDistance = this.distance = MathUtils.clamp(
-      distance,
-      this.minDistance,
-      this.maxDistance,
-    );
-    this.camera = new PerspectiveCamera(fov, 1, this.minDistance / 50, this.maxDistance * 20);
+    this.goalDistance = this.distance = MathUtils.clamp(distance, minDistance, maxDistance);
+    this.camera.near = minDistance / 50;
+    this.camera.far = maxDistance * 20;
+    this.setAspect(this.camera.aspect);
+    this.enabled = false; // suelta los dedos que hubiera
+    this.enabled = true;
     this.place();
   }
 
@@ -179,7 +193,7 @@ export class OrbitCamera {
     const dx = event.clientX - finger.x;
     const dy = event.clientY - finger.y;
     if (this.state === 'press') {
-      if (Math.hypot(event.clientX - this.press.x, event.clientY - this.press.y) < SLOP) return;
+      if (Math.hypot(event.clientX - this.press.x, event.clientY - this.press.y) < TAP_SLOP) return;
       this.state = 'rotate';
     }
     finger.x = event.clientX;

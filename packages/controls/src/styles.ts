@@ -117,6 +117,19 @@ const CSS = `
 .placa-state::before { content: 'Apagado'; }
 .placa-switch-input:checked ~ .placa-state::before { content: 'Encendido'; }
 
+.placa-choice { display: inline-flex; flex-direction: column; gap: 6px; min-width: 160px; }
+.placa-select {
+  min-height: 36px;
+  padding: 0 8px;
+  border: 1px solid color-mix(in srgb, var(--_ink) 55%, var(--_bg));
+  border-radius: 6px;
+  background: var(--_bg);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.placa-select:focus-visible { outline: 2px solid var(--_ink); outline-offset: 2px; }
+
 .placa-readout { display: inline-flex; flex-direction: column; gap: 2px; min-width: 112px; }
 
 @media (prefers-reduced-motion: reduce) { .placa-thumb { transition: none; } }

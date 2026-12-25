@@ -1,7 +1,7 @@
 import { createRng, FixedStepper } from '@placa/core';
 import { describe, expect, it } from 'vitest';
 import { FlashLimiter } from '../apps/suite/src/flash.js';
-import { Vessel } from '../apps/suite/src/vessel.js';
+import { Vessel } from '../apps/suite/src/labs/frasco/vessel.js';
 
 /** El mayor número de encendidos que caben en un segundo real. */
 function worstSecond(times: readonly number[]): number {

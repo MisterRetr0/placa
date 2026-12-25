@@ -1,5 +1,5 @@
 /**
- * El frasco del laboratorio vacío: esferas que orbitan un núcleo, atraídas hacia el
+ * El frasco: esferas que orbitan un núcleo, atraídas hacia el
  * centro, y chocan con él, con la pared y entre sí :D
  *
  * La atracción es la de un resorte (a = −pull·x) y se integra con Verlet de velocidad.

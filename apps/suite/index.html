@@ -7,12 +7,7 @@
     <link rel="icon" href="data:," />
   </head>
   <body>
-    <canvas
-      id="view"
-      tabindex="0"
-      role="img"
-      aria-label="Esferas translúcidas orbitan un núcleo esponjoso y chocan entre sí. Flechas para girar, más y menos para acercar, espacio para pausar."
-    ></canvas>
+    <canvas id="view" tabindex="0" role="img"></canvas>
 
     <header id="title">
       <h1>Placa</h1>
@@ -30,9 +25,15 @@
     </nav>
 
     <section id="panel" aria-label="Mandos del laboratorio">
+      <fieldset id="labs" class="slides">
+        <legend>Laboratorio</legend>
+      </fieldset>
+      <p id="blurb"></p>
+      <p id="lab-message" role="status"></p>
       <div id="knobs" class="row"></div>
+      <div id="extras" class="row"></div>
       <div id="switches" class="row"></div>
-      <fieldset id="plates">
+      <fieldset id="plates" class="slides">
         <legend>Placa</legend>
       </fieldset>
       <label class="field">

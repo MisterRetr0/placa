@@ -2,6 +2,12 @@
 
 Una entrada por decisión que cueste deshacer. La más reciente arriba. Formato: qué, por qué, qué se descartó.
 
+## 2026-12-24. Un laboratorio es una carpeta y su contrato vive en la app
+
+**Qué.** `LabDefinition` está en `apps/suite/src/lab.ts`. El catálogo se arma con las carpetas de `apps/suite/src/labs/` (`import.meta.glob`) y el laboratorio se elige por el hash de la URL. El frasco entra como primera demostración, al final del selector (`apps/suite/src/labs/frasco/`); esto matiza la entrada de abajo, que lo dejaba fuera del catálogo.
+**Por qué.** El contrato une `render` y `sound`, que solo la app puede juntar. Añadir un laboratorio no toca el núcleo, y el frasco prueba el contrato de verdad.
+**Descartado.** Ponerlo en `core` (arrastraría el navegador a los modelos) y una lista de laboratorios escrita a mano.
+
 ## 2026-12-24. Calidad: niveles fijos y un automático que prueba
 
 **Qué.** Cuatro niveles (bajo, medio, alto, ultra) que cambian partículas, resolución, grano, capas y estelas en caliente. El automático empieza en medio, no juzga los tres primeros segundos, en una gráfica integrada no pasa de alto, baja tras dos segundos seguidos por debajo de 55 cuadros por segundo y sube tras cinco por encima de 58; si el nivel nuevo falla, no lo reintenta antes de un minuto, y cada fallo duplica la espera. El antialiasing no cambia: ultra dibuja al doble de densidad y reduce.

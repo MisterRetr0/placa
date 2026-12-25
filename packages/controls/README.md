@@ -1,6 +1,6 @@
 # @placa/controls
 
-Perillas, interruptores y lecturas en DOM puro. Funcionan con ratón, dedo, teclado y lector de pantalla.
+Perillas, interruptores, elecciones y lecturas en DOM puro. Funcionan con ratón, dedo, teclado y lector de pantalla.
 
 ```ts
 import { createKnob, createReadout, createSwitch } from '@placa/controls';
@@ -29,7 +29,23 @@ document.body.append(length.element, running.element, period.element);
 | --------------- | ------------------------------------ | --------------------------------------- |
 | `createKnob`    | `element`, `value`, `set`, `dispose` | `onChange` no se dispara al usar `set`  |
 | `createSwitch`  | `element`, `value`, `set`, `dispose` | Es un checkbox real con `role="switch"` |
+| `createChoice`  | `element`, `value`, `set`, `dispose` | Es un `<select>` nativo con etiqueta    |
 | `createReadout` | `element`, `set`, `dispose`          | Sin `format`, muestra dos decimales     |
+
+```ts
+import { createChoice } from '@placa/controls';
+
+const scale = createChoice({
+  label: 'Escala',
+  options: [
+    { id: 'major', label: 'Mayor' },
+    { id: 'minor', label: 'Menor' },
+  ],
+  value: 'major',
+  onChange: console.log,
+});
+document.body.append(scale.element);
+```
 
 La perilla se arrastra hacia arriba o a la derecha para subir. Debajo tiene un control de rango: flechas, Inicio y Fin funcionan.
 

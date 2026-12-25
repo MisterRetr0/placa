@@ -35,34 +35,61 @@ Con eso un modelo ya se puede barrer con `sweep`. `DoublePendulum`, `LifNetwork`
 
 ## El contrato de un laboratorio
 
-Se implementa en la fase 2. Un laboratorio describe sus mandos y crea una instancia; el núcleo dibuja los mandos y llama a la instancia.
+Vive en `apps/suite/src/lab.ts`, en la app, porque une `render` y `sound`. Un laboratorio describe sus mandos con datos y crea una instancia. El núcleo dibuja los mandos, lleva el tiempo, la pausa, la placa y la calidad, y llama a la instancia. No nombra ningún laboratorio.
 
 ```ts
 interface LabDefinition {
-  id: string;
+  id: string; // va en la URL: #frasco
   name: string;
-  blurb: string;
-  params: readonly Param[]; // mandos: rango, unidad, posiciones
+  order: number; // lugar en el selector
+  blurb: string; // frase visible
+  description: string; // qué se ve, para quien no mira el lienzo
+  params: readonly Param[]; // perillas, interruptores y elecciones
   actions?: readonly Action[]; // botones
   camera: CameraPose;
-  create(ctx: LabContext): LabInstance;
+  create(ctx: LabContext): LabInstance | Promise<LabInstance>;
 }
 
 interface LabInstance {
-  update(dt: number): void;
-  readouts(): Readout[]; // medidas en vivo
-  onParam?(id: string): void;
-  onTap?(ray: Ray): void;
-  attractors?(): Vec3[]; // cuerpos que hunden la cuadrícula
+  update(dt: number): void; // segundos simulados; no se llama en pausa
+  readouts(): readonly Gauge[]; // medidas en vivo
+  onParam?(id: string, value: ParamValue): void;
+  onAction?(id: string): void;
+  onTap?(ray: Ray): void; // un toque que no fue arrastre
+  attractors?(): readonly Attractor[]; // cuerpos que hunden la cuadrícula
+  draw?(): void; // cada cuadro, también en pausa
+  onQuality?(settings: QualitySettings, level: QualityLevel): void;
+  stats?(): Readonly<Record<string, number>>; // para window.placa()
+  dispose(): void;
 }
 ```
+
+`LabContext` trae:
+
+- `stage`: la parte del escenario que un laboratorio puede tocar.
+- `sound`: golpes y voces.
+- `rng`: azar con semilla.
+- `values`: el valor de cada parámetro. Son los de la persona si ya estuvo en ese laboratorio.
+- `flash()`: pide permiso para un destello. Hay un solo límite para toda la suite, medido con el reloj real.
+- `signal`: se aborta si la persona cambia de laboratorio.
+
+### Añadir un laboratorio
+
+Crea `apps/suite/src/labs/<nombre>/index.ts` con un `export default` de tipo `LabDefinition`. No hay que tocar nada más: `labs.ts` descubre las carpetas y `catalog.ts` revisa y ordena las definiciones. `labs/frasco/` sirve de ejemplo.
+
+- El `index.ts` se carga al abrir la suite, así que debe ser ligero. El WASM, los sombreadores de cómputo o el código grande se piden con `import()` dentro de `create`, que puede ser `async`.
+- Si `create` espera algo, revisa `signal.aborted` después y agrega a la escena solo al final. Si falla, libera lo que alcanzó a crear.
+- `create` deja la escena ya en movimiento, sin golpes de sonido por el calentamiento.
+- `dispose` libera cuerpos, estelas, geometrías y materiales, detiene las voces y quita los escuchas propios.
+- El núcleo no llama `update` en pausa: lo que un mando deba cambiar a la vista se hace en `onParam`.
+- `onTap` necesita puntero. Lo que se hace tocando debe poder hacerse también con un botón.
 
 ## Hacer tu propio simulador
 
 1. Escribe el modelo: una clase con `step` y `measure`, sin nada del navegador.
 2. Pruébalo contra algo que sepas: una fórmula, una energía que se conserva, un caso límite.
 3. Explóralo con `sweep` y mira el CSV.
-4. Si quieres verlo, envuélvelo en un laboratorio.
+4. Si quieres verlo, envuélvelo en un laboratorio: una carpeta en `apps/suite/src/labs/`.
 
 ## Tiempo
 

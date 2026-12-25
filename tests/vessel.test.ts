@@ -1,7 +1,7 @@
-/** El frasco del laboratorio vacío contra las leyes de conservación : ) */
+/** El frasco de la suite contra las leyes de conservación : ) */
 import { createRng } from '@placa/core';
 import { describe, expect, it } from 'vitest';
-import { Vessel } from '../apps/suite/src/vessel.ts';
+import { Vessel } from '../apps/suite/src/labs/frasco/vessel.ts';
 
 const DT = 1 / 240;
 
