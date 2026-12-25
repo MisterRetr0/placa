@@ -20,7 +20,7 @@ flowchart TB
   suite --> Sentidos
 ```
 
-`render`, `sound`, `controls`, `lab-runner` y `apps/suite` son trabajo de las fases 1 a 6.
+`render`, `sound`, `controls` y `apps/suite` ya existen. `lab-runner` sigue siendo trabajo futuro.
 
 ## El contrato de un modelo
 
@@ -74,6 +74,7 @@ interface LabInstance {
 | Péndulo doble  | 1/2000 s           | Runge-Kutta 4                       |
 | Carro          | 1/480 s            | Euler semi-implícito                |
 | Criaturas      | 1/240 s            | Euler semi-implícito                |
+| Cuadrícula     | 1/240 s            | Euler semi-implícito                |
 | Schrödinger 2D | 0.2 (adimensional) | Visscher, estable si dt < 2/(4 + V) |
 | Neuronas LIF   | 1/10000 s o menos  | Solución exacta entre disparos      |
 

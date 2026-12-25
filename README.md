@@ -41,12 +41,17 @@ Los paquetes aún no están en npm. Mientras tanto, clona el repo o copia el arc
 
 ## Paquetes
 
-| Paquete          | Qué trae                                                         |
-| ---------------- | ---------------------------------------------------------------- |
-| `@placa/core`    | Azar reproducible, paso fijo, contrato común y barridos a CSV    |
-| `@placa/physics` | Péndulos, péndulo doble, carro diferencial, Chladni, Schrödinger |
-| `@placa/agents`  | Caminar, manejar y comunicarse, con neuroevolución y refuerzo    |
-| `@placa/neuro`   | Neuronas de integración y disparo, y osciladores acoplados       |
+| Paquete           | Qué trae                                                         |
+| ----------------- | ---------------------------------------------------------------- |
+| `@placa/core`     | Azar reproducible, paso fijo, contrato común y barridos a CSV    |
+| `@placa/physics`  | Péndulos, péndulo doble, carro diferencial, Chladni, Schrödinger |
+| `@placa/agents`   | Caminar, manejar y comunicarse, con neuroevolución y refuerzo    |
+| `@placa/neuro`    | Neuronas de integración y disparo, y osciladores acoplados       |
+| `@placa/render`   | Escena Three.js, cuerpos, estelas, placas y niveles de calidad   |
+| `@placa/sound`    | Notas percutidas, voces y escalas, sintetizadas con Web Audio    |
+| `@placa/controls` | Perillas, interruptores y lecturas accesibles                    |
+
+Las medidas de rendimiento de la suite están en [docs/RENDIMIENTO.md](docs/RENDIMIENTO.md).
 
 ## Qué tan ciertas son
 
