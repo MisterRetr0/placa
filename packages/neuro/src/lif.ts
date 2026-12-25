@@ -6,6 +6,10 @@
  * La neurona se llena como un balde con un agujero. Si llega al umbral, dispara
  * y se vacía. Es la misma idea que el umbral de los péndulos: cruzar una línea
  * convierte algo continuo en un evento :o
+ *
+ * Aproximaciones: los disparos caen en pasos enteros (cada periodo se alarga hasta dos pasos),
+ * tardan un paso en llegar y cada golpe salta de inmediato. Lo que llega durante el descanso se
+ * pierde. La fuga entre eventos sí es exacta :C
  */
 import type { Simulation } from '@placa/core';
 
@@ -43,11 +47,23 @@ export class LifNetwork implements Simulation {
   readonly drive: Float64Array;
   /** weights[destino * n + origen]: salto de voltaje por disparo (mV). */
   readonly weights: Float32Array;
-  /** Neuronas que dispararon en el último paso. */
-  fired: number[] = [];
+  /**
+   * Neuronas que dispararon en el último paso: valen las primeras `firedCount` y el resto es -1.
+   * Se reescribe en cada paso; si un cuadro da varios, léelo después de cada uno :o
+   */
+  readonly fired: Int32Array;
+  firedCount = 0;
+  /** Hora del último disparo de cada neurona (s); -Infinity si nunca disparó. */
+  readonly lastSpike: Float64Array;
   spikes = 0;
+  /** Segundos simulados. */
   time = 0;
+  /** Descanso que le queda a cada neurona (s). */
   private readonly rest: Float64Array;
+  /** Golpes de fuera que esperan el próximo paso (mV). */
+  private readonly pending: Float64Array;
+  /** Los disparos del paso anterior, que apenas van llegando. */
+  private readonly arriving: Int32Array;
 
   constructor(
     readonly count: number,
@@ -57,13 +73,27 @@ export class LifNetwork implements Simulation {
     this.drive = new Float64Array(count);
     this.weights = new Float32Array(count * count);
     this.rest = new Float64Array(count);
+    this.pending = new Float64Array(count);
+    this.fired = new Int32Array(count).fill(-1);
+    this.arriving = new Int32Array(count);
+    this.lastSpike = new Float64Array(count).fill(-Infinity);
+  }
+
+  /** Golpe de fuera: sube el voltaje `jump` mV en el próximo paso. Varios se suman. */
+  inject(neuron: number, jump: number): void {
+    this.pending[neuron] += jump;
   }
 
   step(dt: number): void {
-    const { voltage: v, drive, weights, count: n, settings: s } = this;
+    const { voltage: v, drive, weights, pending, fired, arriving, count: n, settings: s } = this;
     const leak = Math.exp(-dt / s.tau);
-    const before = this.fired;
-    this.fired = [];
+    const arrivals = this.firedCount;
+    for (let k = 0; k < arrivals; k++) {
+      arriving[k] = fired[k];
+      fired[k] = -1;
+    }
+    this.firedCount = 0;
+    this.time += dt;
     for (let i = 0; i < n; i++) {
       if (this.rest[i] > 1e-12) {
         this.rest[i] -= dt;
@@ -72,15 +102,17 @@ export class LifNetwork implements Simulation {
       // Solución exacta entre eventos: el paso no mete error en la fuga : )
       const goal = s.rest + drive[i];
       v[i] = goal + (v[i] - goal) * leak;
-      for (const from of before) v[i] += weights[i * n + from];
+      v[i] += pending[i];
+      for (let k = 0; k < arrivals; k++) v[i] += weights[i * n + arriving[k]];
       if (v[i] >= s.threshold) {
         v[i] = s.reset;
         this.rest[i] = s.refractory;
-        this.fired.push(i);
+        this.lastSpike[i] = this.time;
+        fired[this.firedCount++] = i;
       }
     }
-    this.spikes += this.fired.length;
-    this.time += dt;
+    pending.fill(0);
+    this.spikes += this.firedCount;
   }
 
   measure(): { rate: number } {
