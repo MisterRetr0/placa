@@ -32,12 +32,13 @@ uniform vec3 uBody;
 uniform vec3 uDye;
 uniform bool uEmissive;
 uniform float uGrainSize;
+uniform float uGrain;
 
 // Grano fijo, como el de una película de verdad: no parpadea. De −0.5 a 0.5 : )
 float filmGrain() {
   vec3 p = fract(vec3(floor(gl_FragCoord.xy / uGrainSize).xyx) * 0.1031);
   p += dot(p, p.yzx + 33.33);
-  return fract((p.x + p.y) * p.z) - 0.5;
+  return (fract((p.x + p.y) * p.z) - 0.5) * uGrain;
 }
 
 // light: cuánto cuerpo atraviesa el rayo. dye: 0 color de cuerpo, 1 tinte.
@@ -68,6 +69,7 @@ export class Film {
     uDye: { value: new Color() },
     uEmissive: { value: true },
     uGrainSize: { value: 1 },
+    uGrain: { value: 1 },
   };
   private readonly materials = new Set<Material>();
   private current: Palette;

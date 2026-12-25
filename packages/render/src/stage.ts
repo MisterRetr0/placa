@@ -10,6 +10,8 @@ import { Backdrop } from './backdrop.js';
 import { RadiographicBody, type BodyOptions } from './body.js';
 import { Film } from './film.js';
 import { OrbitCamera, type OrbitOptions } from './orbit.js';
+import { ParticleCloud, type ParticleOptions } from './particles.js';
+import type { PixelBudget } from './quality.js';
 import { invertPalette, PALETTES, type Palette } from './palette.js';
 import { Trail, type TrailOptions } from './trail.js';
 
@@ -56,6 +58,11 @@ export interface Stage {
   remove(...objects: Object3D[]): void;
   createBody(options: BodyOptions): RadiographicBody;
   createTrail(options?: TrailOptions): Trail;
+  createParticles(options?: ParticleOptions): ParticleCloud;
+  /** Cambia resolución y grano en caliente. Partículas y capas las ajusta quien las creó. */
+  setQuality(budget: PixelBudget): void;
+  /** Píxeles reales por píxel de CSS que se están dibujando. */
+  readonly pixelRatio: number;
   setAttractors(attractors: readonly Attractor[]): void;
   setPalette(palette: Palette): void;
   setInverted(inverted: boolean): void;
@@ -75,19 +82,28 @@ const MAX_PIXELS = 3.2e6;
 const BULGE = 1.15;
 const BULGE_RADIUS = 92;
 
-/** Densidad de píxeles con los dos topes. Nunca baja de 1 por área: se vería borroso. */
+/** Densidad de píxeles con los dos topes. Por área no baja de `floor`: se vería borroso. */
 export function cappedPixelRatio(
   width: number,
   height: number,
   deviceRatio: number,
   max: number,
+  maxPixels = MAX_PIXELS,
+  floor = 1,
+  supersample = 1,
 ): number {
-  const affordable = Math.sqrt(MAX_PIXELS / Math.max(1, width * height));
-  return Math.min(deviceRatio, max, Math.max(1, affordable));
+  const affordable = Math.sqrt(maxPixels / Math.max(1, width * height));
+  return Math.min(Math.max(deviceRatio, supersample), max, Math.max(floor, affordable));
 }
 
 export function createStage(options: StageOptions): Stage {
   const { canvas, maxPixelRatio = 2, antialias = false } = options;
+  let budget: Omit<PixelBudget, 'grain'> = {
+    maxPixelRatio,
+    maxPixels: MAX_PIXELS,
+    minPixelRatio: 1,
+    supersample: 1,
+  };
   const renderer = new WebGLRenderer({
     canvas,
     antialias,
@@ -116,7 +132,15 @@ export function createStage(options: StageOptions): Stage {
     stale = false;
     deviceRatio = devicePixelRatio;
     const { clientWidth, clientHeight } = canvas;
-    const next = cappedPixelRatio(clientWidth, clientHeight, deviceRatio, maxPixelRatio);
+    const next = cappedPixelRatio(
+      clientWidth,
+      clientHeight,
+      deviceRatio,
+      budget.maxPixelRatio,
+      budget.maxPixels,
+      budget.minPixelRatio,
+      budget.supersample,
+    );
     if (clientWidth === 0 || clientHeight === 0) return;
     if (clientWidth === width && clientHeight === height && next === ratio) return;
     width = clientWidth;
@@ -214,6 +238,15 @@ export function createStage(options: StageOptions): Stage {
     remove: (...objects) => void scene.remove(...objects),
     createBody: (body) => new RadiographicBody(film, body),
     createTrail: (trail) => new Trail(film, trail),
+    createParticles: (particles) => new ParticleCloud(film, particles),
+    setQuality(next) {
+      budget = next;
+      film.uniforms.uGrain.value = next.grain;
+      stale = true;
+    },
+    get pixelRatio() {
+      return ratio;
+    },
     setAttractors(next) {
       attractors = next;
     },

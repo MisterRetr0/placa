@@ -158,6 +158,11 @@ export class Trail extends Mesh<InstancedBufferGeometry, ShaderMaterial> {
     this.buffer.needsUpdate = true;
   }
 
+  /** Cuánto de la estela se ve, en segundos; nunca más de lo que guarda. */
+  setVisibleSeconds(seconds: number): void {
+    this.material.uniforms['uSeconds'].value = Math.min(this.seconds, Math.max(0.05, seconds));
+  }
+
   /** Olvida el camino, por ejemplo si el cuerpo salta a otro lugar. */
   restart(): void {
     for (let i = 3; i < this.data.length; i += STRIDE) this.data[i] = NEVER;

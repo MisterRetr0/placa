@@ -19,6 +19,7 @@ export interface BodyOptions {
 export class RadiographicBody extends Group {
   private readonly coreMaterial: RadiographicMaterial | undefined;
   private readonly owned: { dispose(): void }[] = [];
+  private readonly inner: Mesh[] = [];
 
   constructor(film: Film, options: BodyOptions) {
     super();
@@ -33,6 +34,7 @@ export class RadiographicBody extends Group {
       for (const size of layers) {
         const layer = new Mesh(geometry, material);
         layer.scale.setScalar(size);
+        this.inner.push(layer);
         this.add(layer);
       }
     }
@@ -54,6 +56,11 @@ export class RadiographicBody extends Group {
   /** Tiñe solo el centro, de 0 a 1. Úsalo para una cosa a la vez: si todo está teñido, nada lo está. */
   setDye(amount: number): void {
     if (this.coreMaterial) this.coreMaterial.dye = amount;
+  }
+
+  /** Cuántas capas interiores se ven, de la más grande a la más chica. Para la calidad. */
+  setLayers(count: number): void {
+    this.inner.forEach((layer, i) => (layer.visible = i < count));
   }
 
   override dispose(): void {
