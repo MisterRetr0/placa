@@ -188,6 +188,20 @@ select {
   min-height: 32px;
 }
 
+/* Con muchas perillas las medidas quedarían fuera de la vista: en escritorio se pegan abajo. */
+@media (min-width: 761px) {
+  #panel {
+    scroll-padding-bottom: 150px;
+  }
+  #readouts {
+    position: sticky;
+    bottom: -12px;
+    margin: 0 -4px;
+    padding: 6px 4px;
+    background: var(--placa-bg);
+  }
+}
+
 /* En pantallas angostas los mandos son una hoja de abajo, cerrada al abrir. */
 @media (max-width: 760px) {
   #panel {

@@ -30,7 +30,7 @@ Una ruta para entender lo que hay debajo. Cada parada tiene una idea, un archivo
 
 **Idea.** Una fuerza empuja; aplicada lejos del centro de masa, además gira.
 
-**Leer.** `push` en `packages/physics/src/vehicle.ts`.
+**Leer.** `push` en `packages/physics/src/vehicle.ts`. En la suite, el laboratorio "Carro".
 
 **Romper.** Pon el centro de masa a 0.75 m y toma una curva a 3 m/s. Calcula antes si va a volcar comparando `v²/r` con `g · ancho / (2 · altura)`.
 

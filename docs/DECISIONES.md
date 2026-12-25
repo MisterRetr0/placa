@@ -2,6 +2,12 @@
 
 Una entrada por decisión que cueste deshacer. La más reciente arriba. Formato: qué, por qué, qué se descartó.
 
+## 2026-12-24. El carro tiene topes, se rescata solo y puede escribir sus medidas
+
+**Qué.** `Gauge` admite `text` para las medidas que se dicen con palabras. En pantallas anchas las medidas quedan fijas al pie del panel, en todos los laboratorios. `Vehicle` suma puntos de contacto en los aros y en lo alto del centro de masa, que solo actúan si el carro se inclina. Las perillas llegan a 3 m/s por rueda, 50 kg, 0.3 m de masa adelante y 0.6 m hacia arriba. El contorno ideal vuelve al carro si se aleja 5 m y el carro volcado se reinicia a los 6 s.
+**Por qué.** "Resbala" o "Volcado" no caben en un número y el color solo no basta. Con nueve mandos las medidas quedaban fuera de la vista. Sin esos contactos un carro volcado atravesaba el suelo. Dentro de los topes un barrido no dio ningún NaN y el peor hundimiento pasajero fue de 0.22 m.
+**Descartado.** Una colisión de chasis completa (es del motor de cuerpos, no de este laboratorio) y suelos o masas sin tope.
+
 ## 2026-12-24. Los péndulos tiñen poco y suenan con cupo
 
 **Qué.** `PendulumArray` cumple `Simulation`: gravedad, fricción y umbral son propiedades y cada cruce avisa por `onCross`, sin crear memoria por paso. En el laboratorio el tinte de cada lenteja no usa el limitador compartido `flash()`: cada una tiene el suyo, solo se tiñe su centro y entra en rampa. Todos teñidos a la vez ocupan menos que el área que WCAG considera capaz de destellar. Suenan hasta 28 notas por segundo.

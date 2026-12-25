@@ -58,6 +58,8 @@ export interface Gauge {
   readonly unit?: string;
   /** Decimales que se muestran. Por defecto 2. */
   readonly digits?: number;
+  /** Para lo que se dice con palabras: si está, se muestra en vez de `value`. */
+  readonly text?: string;
 }
 
 /** Desde dónde se abre la cámara. Distancia en unidades de la escena y ángulos en radianes. */

@@ -39,6 +39,25 @@ Una corrida de 8 s por celda, con los mandos de fábrica (21 péndulos) y sin so
 
 Bajo y medio pasan de 60 cuadros por segundo en los tres tamaños, también en el 1 % más lento. El automático llega a ultra en la RTX y a alto en la Intel, los dos a 144 (P99 de 7.1 y 7.2 ms).
 
+## Carro
+
+Una corrida de 8 s por celda, con los mandos de fábrica (asfalto, relieve 0.15 m) y sin sonido.
+
+| Gráfica y nivel  | Tamaño    | Cuadros/s | P99 (ms) | ms por cuadro | ms de CPU |
+| ---------------- | --------- | --------- | -------- | ------------- | --------- |
+| RTX 4050, ultra  | 1440×900  | 144       | 7.1      | 0.99          | 0.82      |
+| RTX 4050, ultra  | 1920×1080 | 144       | 7.1      | 1.14          | 0.95      |
+| Intel UHD, bajo  | 1440×900  | 141.5     | 7.3      | 2.43          | 0.94      |
+| Intel UHD, bajo  | 1920×1080 | 144       | 7.2      | 2.60          | 0.92      |
+| Intel UHD, bajo  | 390×844   | 144       | 7.2      | 1.34          | 0.90      |
+| Intel UHD, medio | 1440×900  | 144       | 7.2      | 3.09          | 0.84      |
+| Intel UHD, medio | 1920×1080 | 144       | 7.3      | 4.14          | 1.88      |
+| Intel UHD, medio | 390×844   | 144       | 7.2      | 1.27          | 0.64      |
+| Intel UHD, alto  | 1440×900  | 143.8     | 7.2      | 5.40          | 1.24      |
+| Intel UHD, alto  | 1920×1080 | 104       | 14.2     | 6.55          | 1.47      |
+
+Bajo y medio pasan de 60 cuadros por segundo en los tres tamaños, también en el 1 % más lento. El automático llega a ultra en la RTX y a alto en la Intel.
+
 ## Frasco
 
 Se hicieron dos corridas seguidas; cada celda dice primera / segunda. Varían bastante porque el equipo no estaba dedicado solo a medir.

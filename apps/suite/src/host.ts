@@ -33,6 +33,8 @@ interface Mounted {
   readonly abort: AbortController;
   readonly controls: { dispose(): void }[];
   readonly gauges: Map<string, Readout>;
+  /** Las palabras de las medidas que no son números. */
+  readonly words: Map<string, string>;
 }
 
 export class LabHost {
@@ -55,6 +57,7 @@ export class LabHost {
       abort: new AbortController(),
       controls: [],
       gauges: new Map(),
+      words: new Map(),
     };
     this.mounted = mounted;
 
@@ -121,13 +124,16 @@ export class LabHost {
   measure(): void {
     const { mounted } = this;
     if (!mounted?.instance) return;
-    for (const { id, label, value, unit, digits } of mounted.instance.readouts()) {
+    for (const { id, label, value, unit, digits, text } of mounted.instance.readouts()) {
+      if (text !== undefined) mounted.words.set(id, text);
       let readout = mounted.gauges.get(id);
       if (!readout) {
         readout = createReadout({
           label,
           ...(unit === undefined ? {} : { unit }),
-          ...(digits === undefined ? {} : { format: (v: number) => v.toFixed(digits) }),
+          ...(text === undefined && digits === undefined
+            ? {}
+            : { format: (v: number) => mounted.words.get(id) ?? v.toFixed(digits) }),
         });
         mounted.gauges.set(id, readout);
         mounted.controls.push(readout);
