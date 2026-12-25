@@ -49,6 +49,27 @@ document.body.append(scale.element);
 
 La perilla se arrastra hacia arriba o a la derecha para subir. Debajo tiene un control de rango: flechas, Inicio y Fin funcionan.
 
+Con `detents`, la perilla se imanta a valores con nombre al arrastrar y muestra el nombre. Con las flechas se pasa de largo.
+
+```ts
+import { createKnob } from '@placa/controls';
+
+const gravity = createKnob({
+  label: 'Gravedad',
+  min: 1.6,
+  max: 25,
+  step: 0.01,
+  value: 9.81,
+  unit: 'm/s²',
+  detents: [
+    { value: 1.62, label: 'Luna' },
+    { value: 9.81, label: 'Tierra' },
+    { value: 24.79, label: 'Júpiter' },
+  ],
+});
+document.body.append(gravity.element);
+```
+
 La lectura no anuncia cada cambio al lector de pantalla, a propósito: cambia en cada cuadro.
 
 ## Colores

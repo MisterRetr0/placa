@@ -47,6 +47,30 @@ export function snapToStep(value: number, { min, max, step }: Range): number {
   return Number((min + index * step).toFixed(decimals));
 }
 
+/** Un valor con nombre al que la perilla se imanta. */
+export interface Detent {
+  /** En la unidad del parámetro. Debe caer en un escalón. */
+  value: number;
+  label: string;
+}
+
+/** Hasta dónde llega el imán, como fracción del rango. */
+export const MAGNET_REACH = 0.03;
+
+/** El imán más cercano si está a su alcance; si no, el valor tal cual : ) */
+export function magnetize(value: number, detents: readonly Detent[], { min, max }: Range): number {
+  let best = value;
+  let gap = MAGNET_REACH * (max - min);
+  for (const detent of detents) {
+    const distance = Math.abs(value - detent.value);
+    if (distance <= gap) {
+      gap = distance;
+      best = detent.value;
+    }
+  }
+  return best;
+}
+
 /** Valor a ángulo de la marca, en grados. */
 export function valueToAngle(value: number, { min, max }: Range): number {
   const t = Math.min(1, Math.max(0, (value - min) / (max - min)));

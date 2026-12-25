@@ -156,7 +156,7 @@ export class LabHost {
     const { id, label } = param;
     const onChange = (next: ParamValue): void => change(id, next);
     if (param.kind === 'knob') {
-      const { min, max, step, unit } = param;
+      const { min, max, step, unit, detents } = param;
       const knob = createKnob({
         label,
         min,
@@ -164,6 +164,7 @@ export class LabHost {
         step,
         value: Number(value),
         ...(unit === undefined ? {} : { unit }),
+        ...(detents === undefined ? {} : { detents }),
         onChange,
       });
       this.options.knobsBefore.before(knob.element);

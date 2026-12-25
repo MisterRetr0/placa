@@ -31,7 +31,7 @@ interface Simulation {
 }
 ```
 
-Con eso un modelo ya se puede barrer con `sweep`. `DoublePendulum`, `LifNetwork`, `Kuramoto`, `SpringGrid` y el frasco de la suite (`Vessel`) ya lo cumplen. Los demás tienen `step` con parámetros propios y se adaptan en la fase 2, al construir su laboratorio.
+Con eso un modelo ya se puede barrer con `sweep`. `DoublePendulum`, `LifNetwork`, `Kuramoto`, `SpringGrid`, `PendulumArray` y el frasco de la suite (`Vessel`) ya lo cumplen. Los demás tienen `step` con parámetros propios y se adaptan en la fase 2, al construir su laboratorio.
 
 ## El contrato de un laboratorio
 

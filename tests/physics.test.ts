@@ -1,10 +1,9 @@
 /** Pruebas contra respuestas conocidas: si la física miente, aquí se nota :o */
 import { describe, expect, it } from 'vitest';
-import { FixedStepper, createRng } from '@placa/core';
+import { FixedStepper, createRng, sweep } from '@placa/core';
 import {
   ChladniPlate,
   DoublePendulum,
-  EARTH_GRAVITY,
   GROUNDS,
   PendulumArray,
   QuantumField,
@@ -15,12 +14,16 @@ import {
 } from '@placa/physics';
 
 describe('péndulos', () => {
+  const run = (p: PendulumArray, seconds: number, dt = 1 / 240) => {
+    for (let i = 0; i < Math.round(seconds / dt); i++) p.step(dt);
+  };
+
   it('conserva la energía sin fricción', () => {
     const p = new PendulumArray(12);
     p.release(1);
-    const before = p.energy(EARTH_GRAVITY);
-    for (let i = 0; i < 60 * 240; i++) p.step(1 / 240, EARTH_GRAVITY, 0, 0);
-    const drift = Math.abs(p.energy(EARTH_GRAVITY) / before - 1);
+    const before = p.energy();
+    run(p, 60);
+    const drift = Math.abs(p.energy() / before - 1);
     console.info(`energía péndulos, 60 s: deriva ${drift.toExponential(2)}`);
     expect(drift).toBeLessThan(1e-6);
   });
@@ -28,21 +31,75 @@ describe('péndulos', () => {
   it('todos se reencuentran al cerrar el ciclo', () => {
     const p = new PendulumArray(12, 40);
     p.release(0.05);
-    for (let i = 0; i < 40 * 240; i++) p.step(1 / 240, EARTH_GRAVITY, 0, 0);
+    run(p, 40);
     for (const a of p.angle) expect(a).toBeCloseTo(0.05, 2);
+  });
+
+  it('con ángulo grande el ciclo se alarga como dice la solución exacta', () => {
+    const p = new PendulumArray(12, 40);
+    p.release(1);
+    // T = T₀ / AGM(1, cos(A/2)), igual para todos los péndulos.
+    const cycle = p.cycleSeconds();
+    expect(cycle / 40).toBeCloseTo(1.06633, 4);
+    const steps = Math.round(cycle * 240);
+    run(p, cycle, cycle / steps);
+    for (const a of p.angle) expect(a).toBeCloseTo(1, 4);
+    expect(p.phase).toBeCloseTo(1, 6);
   });
 
   it('el periodo escala con 1/√g', () => {
     const period = (g: number) => {
       const p = new PendulumArray(1);
+      p.gravity = g;
       p.release(0.02);
       const times: number[] = [];
-      for (let i = 0; times.length < 3; i++) {
-        if (p.step(1 / 960, g, 0, 0).length) times.push(i / 960);
-      }
+      let step = 0;
+      p.onCross = () => times.push(step / 960);
+      for (; times.length < 3; step++) p.step(1 / 960);
       return times[2] - times[0];
     };
     expect(period(1.62) / period(9.81)).toBeCloseTo(Math.sqrt(9.81 / 1.62), 2);
+  });
+
+  it('cambiar de planeta en marcha conserva la amplitud de cada uno', () => {
+    const p = new PendulumArray(8);
+    p.release(1);
+    run(p, 3.3);
+    p.gravity = 1.62;
+    for (let i = 0; i < p.count; i++) {
+      const w2 = p.gravity / p.length[i];
+      const cosine = Math.cos(p.angle[i]) - p.velocity[i] ** 2 / (2 * w2);
+      expect(cosine).toBeCloseTo(Math.cos(1), 6);
+    }
+  });
+
+  it('en todo el rango de los mandos nada explota y la fricción solo quita energía', () => {
+    const angles = [10, 35, 60].map((d) => (d * Math.PI) / 180);
+    let worst = 0;
+    const rows = sweep({
+      grid: { gravity: [1.6, 9.81, 25], damping: [0, 0.05, 0.3], angle: angles },
+      create: ({ gravity, damping, angle }) => {
+        const p = new PendulumArray(32);
+        p.gravity = gravity;
+        p.damping = damping;
+        p.release(angle);
+        const start = p.energy();
+        return {
+          step: (dt) => p.step(dt),
+          measure: () => ({ ...p.measure(), kept: p.energy() / start }),
+        };
+      },
+      dt: 1 / 240,
+      steps: 30 * 240,
+    });
+    for (const row of rows) {
+      expect(Number.isFinite(row['energy'])).toBe(true);
+      expect(row['crossings']).toBeGreaterThan(0);
+      if (row['damping'] === 0) worst = Math.max(worst, Math.abs(row['kept'] - 1));
+      else expect(row['kept']).toBeLessThan(1);
+    }
+    console.info(`péndulos, barrido de mandos: peor deriva ${worst.toExponential(2)}`);
+    expect(worst).toBeLessThan(1e-4);
   });
 });
 

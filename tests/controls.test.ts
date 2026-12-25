@@ -7,6 +7,7 @@ import {
   DRAG_PIXELS,
   dragValue,
   formatValue,
+  magnetize,
   MAX_ANGLE,
   MIN_ANGLE,
   snapToStep,
@@ -77,5 +78,20 @@ describe('texto', () => {
     expect(formatValue(2, 0)).toBe('2');
     expect(formatValue(Number.NaN, 2, 's')).toBe('—');
     expect(formatValue(3, 2, undefined, (v) => `×${v}`)).toBe('×3');
+  });
+});
+
+describe('imanes', () => {
+  const planets = [
+    { value: 1.62, label: 'Luna' },
+    { value: 9.81, label: 'Tierra' },
+  ];
+  const gravity = { min: 1.6, max: 25, step: 0.01 };
+
+  it('atrae lo que está cerca y deja en paz lo demás', () => {
+    expect(magnetize(9.4, planets, gravity)).toBe(9.81);
+    expect(magnetize(2, planets, gravity)).toBe(1.62);
+    expect(magnetize(8, planets, gravity)).toBe(8);
+    expect(magnetize(8, [], gravity)).toBe(8);
   });
 });

@@ -10,6 +10,7 @@ Ficha de cada laboratorio: qué se juega, qué se ve, qué se oye y qué se mide
 - **Ver:** cada péndulo da una oscilación más que su vecino por ciclo, y de ahí salen serpientes y espirales. Al cruzar el umbral cambia de color. Un disco gira una vuelta por ciclo y registra el ángulo de todos: el dibujo es la partitura.
 - **Oír:** cada cruce es una nota; el más largo es el más grave.
 - **Medir:** energía, notas y avance del ciclo.
+- **Cuidados:** solo se tiñe el centro de cada lenteja, con entrada suave y como mucho una vez cada 0.4 s, así que no destella aunque haya decenas de cruces por segundo. Suenan hasta 28 notas por segundo; el contador cuenta todos los cruces. La gravedad se imanta a la Luna, Marte, la Tierra y Júpiter.
 
 ### Atlas del caos
 

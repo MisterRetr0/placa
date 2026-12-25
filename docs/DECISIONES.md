@@ -2,6 +2,12 @@
 
 Una entrada por decisión que cueste deshacer. La más reciente arriba. Formato: qué, por qué, qué se descartó.
 
+## 2026-12-24. Los péndulos tiñen poco y suenan con cupo
+
+**Qué.** `PendulumArray` cumple `Simulation`: gravedad, fricción y umbral son propiedades y cada cruce avisa por `onCross`, sin crear memoria por paso. En el laboratorio el tinte de cada lenteja no usa el limitador compartido `flash()`: cada una tiene el suyo, solo se tiñe su centro y entra en rampa. Todos teñidos a la vez ocupan menos que el área que WCAG considera capaz de destellar. Suenan hasta 28 notas por segundo.
+**Por qué.** "Al cruzar el umbral cambia de color" pide que cambie cada péndulo; con un limitador para toda la escena solo cambiaría uno cada 0.4 s. Más notas pasarían del tope de golpes simultáneos del sonido.
+**Descartado.** Teñir el cuerpo entero o el fondo.
+
 ## 2026-12-24. Un laboratorio es una carpeta y su contrato vive en la app
 
 **Qué.** `LabDefinition` está en `apps/suite/src/lab.ts`. El catálogo se arma con las carpetas de `apps/suite/src/labs/` (`import.meta.glob`) y el laboratorio se elige por el hash de la URL. El frasco entra como primera demostración, al final del selector (`apps/suite/src/labs/frasco/`); esto matiza la entrada de abajo, que lo dejaba fuera del catálogo.

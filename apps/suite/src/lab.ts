@@ -21,6 +21,8 @@ export interface KnobParam {
   /** Valor inicial. */
   readonly value: number;
   readonly unit?: string;
+  /** Valores con nombre a los que se imanta la perilla, como los planetas. */
+  readonly detents?: readonly { readonly value: number; readonly label: string }[];
 }
 
 export interface SwitchParam {

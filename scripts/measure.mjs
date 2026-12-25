@@ -1,7 +1,9 @@
 /**
  * Mide la suite compilada en las dos gráficas de un portátil y saca capturas : )
  *
- *   node scripts/measure.mjs [carpeta-de-capturas] [--seconds=8] [--headed]
+ *   node scripts/measure.mjs [carpeta-de-capturas] [--lab=pendulos] [--seconds=8] [--headed]
+ *
+ * Sin --lab se mide el que abre primero.
  *
  * Por defecto sin ventana: así nadie la tapa ni le pasa el cursor por encima a media
  * medida. Con --headed se ve, y se suma el costo de presentarla en pantalla.
@@ -22,6 +24,10 @@ const args = process.argv.slice(2);
 const flag = (name) => args.find((a) => a.startsWith(`--${name}`))?.split('=')[1] ?? '';
 const headless = !args.includes('--headed');
 const seconds = Number(flag('seconds') || 8);
+const lab = flag('lab');
+/** El laboratorio se elige por la ruta, detrás de la calidad. */
+const hash = lab ? `#${lab}` : '';
+const prefix = lab ? `${lab}-` : '';
 const shots = args.find((a) => !a.startsWith('--')) ?? join(tmpdir(), 'placa-capturas');
 
 const GPUS = {
@@ -126,14 +132,16 @@ const sample = (page, ms) =>
 
 async function measure(browser, gpu, quality, size, url) {
   const { flag: gpuFlag, expected } = GPUS[gpu];
-  const target = `${url}?quality=${quality}`;
+  const target = `${url}?quality=${quality}${hash}`;
   const result = { gpu, quality, size: size.join('×'), browser: browser.name };
 
   const paced = await open(browser.options, [gpuFlag], target, size);
   await paced.page.waitForTimeout(WARMUP);
   const { fps, p99 } = await sample(paced.page, seconds * 1000);
   const info = await paced.page.evaluate(() => window.placa());
-  await paced.page.screenshot({ path: join(shots, `${gpu}-${quality}-${size.join('x')}.png`) });
+  await paced.page.screenshot({
+    path: join(shots, `${prefix}${gpu}-${quality}-${size.join('x')}.png`),
+  });
   await paced.browser.close();
 
   const free = await open(browser.options, [gpuFlag, ...UNCAPPED], target, size);
@@ -159,11 +167,16 @@ async function measure(browser, gpu, quality, size, url) {
 
 /** Deja el automático un rato y apunta por dónde pasó. */
 async function settle(browser, gpu, url, size) {
-  const { browser: instance, page } = await open(browser.options, [GPUS[gpu].flag], url, size);
+  const { browser: instance, page } = await open(
+    browser.options,
+    [GPUS[gpu].flag],
+    url + hash,
+    size,
+  );
   await page.waitForTimeout(45_000);
   const end = await sample(page, 10_000);
   const info = await page.evaluate(() => window.placa());
-  await page.screenshot({ path: join(shots, `${gpu}-auto-${size.join('x')}.png`) });
+  await page.screenshot({ path: join(shots, `${prefix}${gpu}-auto-${size.join('x')}.png`) });
   await instance.close();
   if (!GPUS[gpu].expected.test(info.renderer)) {
     throw new Error(`Se pidió ${gpu} y dibujó ${info.renderer}`);

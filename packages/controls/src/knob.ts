@@ -11,8 +11,10 @@ import {
   decimalsOf,
   dragValue,
   formatValue,
+  magnetize,
   snapToStep,
   valueToAngle,
+  type Detent,
   type Range,
 } from './math.js';
 
@@ -23,6 +25,8 @@ export interface KnobOptions extends Range {
   /** Unidad que acompaña al número, por ejemplo "m/s²". */
   unit?: string;
   format?: (value: number) => string;
+  /** Valores con nombre a los que se imanta al arrastrar. Con las flechas se pasa de largo. */
+  detents?: readonly Detent[];
   /** Solo se llama cuando cambia la persona, no con `set`. */
   onChange?: (value: number) => void;
 }
@@ -36,7 +40,7 @@ export interface Knob {
 
 export function createKnob(options: KnobOptions): Knob {
   assertRange(options);
-  const { min, max, step, unit, format, onChange } = options;
+  const { min, max, step, unit, format, onChange, detents = [] } = options;
   const range: Range = { min, max, step };
   const decimals = Math.min(100, decimalsOf(step));
 
@@ -64,7 +68,9 @@ export function createKnob(options: KnobOptions): Knob {
   let value = min;
   const set = (next: number): void => {
     value = snapToStep(next, range);
-    const text = formatValue(value, decimals, unit, format);
+    let text = formatValue(value, decimals, unit, format);
+    const named = detents.find((detent) => detent.value === value);
+    if (named) text += ` · ${named.label}`;
     input.value = String(value);
     input.setAttribute('aria-valuetext', text);
     shown.textContent = text;
@@ -80,7 +86,18 @@ export function createKnob(options: KnobOptions): Knob {
   const { signal } = abort;
   let drag: { pointer: number; x: number; y: number; start: number } | undefined;
 
-  input.addEventListener('input', () => change(Number(input.value)), { signal });
+  // Un imán en el teclado sería una trampa: de él no se saldría con las flechas :o
+  let typing = false;
+  input.addEventListener('keydown', () => (typing = true), { signal });
+  input.addEventListener('pointerdown', () => (typing = false), { signal });
+  input.addEventListener(
+    'input',
+    () => {
+      const next = Number(input.value);
+      change(typing ? next : magnetize(next, detents, range));
+    },
+    { signal },
+  );
   dial.addEventListener(
     'pointerdown',
     (event) => {
@@ -97,7 +114,8 @@ export function createKnob(options: KnobOptions): Knob {
     'pointermove',
     (event) => {
       if (drag?.pointer !== event.pointerId) return;
-      change(dragValue(drag.start, event.clientX - drag.x, event.clientY - drag.y, range));
+      const dragged = dragValue(drag.start, event.clientX - drag.x, event.clientY - drag.y, range);
+      change(magnetize(dragged, detents, range));
     },
     { signal },
   );

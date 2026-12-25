@@ -74,6 +74,14 @@ Una ruta para entender lo que hay debajo. Cada parada tiene una idea, un archivo
 
 **Romper.** Pon la mutación en 0 y luego en 1. Los dos extremos fallan, por motivos distintos.
 
+## 10. Ritmos casi iguales
+
+**Idea.** El periodo de un péndulo depende de su largo y de la gravedad. Si cada uno da una oscilación más que su vecino en el mismo tiempo, se desfasan, dibujan serpientes y vuelven a juntarse.
+
+**Leer.** El constructor y `cycleSeconds` en `packages/physics/src/pendulum.ts`. En la suite, el laboratorio "Péndulos".
+
+**Romper.** Calcula antes cuánto durará el ciclo en la Luna y compruébalo con el avance del ciclo. Luego suelta desde 60° en vez de 20°: ¿por qué tarda más?
+
 ## Cómo usar una IA para estudiar
 
 Pídele que no te dé la respuesta primero: "Quiero entender por qué se vuelca el carro. Hazme preguntas hasta que lo deduzca y después revisa mi razonamiento con el código".

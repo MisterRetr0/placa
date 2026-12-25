@@ -6,7 +6,7 @@ Medido el 2026-12-24 con la suite compilada, en un portátil con NVIDIA GeForce 
 
 ```bash
 npm run build
-node scripts/measure.mjs carpeta-de-capturas --seconds=10
+node scripts/measure.mjs carpeta-de-capturas --lab=pendulos --seconds=10
 ```
 
 Necesita Chrome o Edge instalados. El guion compila la suite, la sirve, comprueba en cada corrida qué gráfica dibujó, mide, saca capturas y cierra el servidor. Con `--headed` abre ventanas visibles.
@@ -20,9 +20,30 @@ Si Windows tiene una gráfica fijada para un navegador, las banderas `--force_lo
 - **ms por cuadro**: intervalo medio sin esperar al refresco; es lo que cuesta un cuadro completo.
 - **ms de CPU**: física, cuadrícula y órdenes de dibujo.
 
+## Péndulos
+
+Una corrida de 8 s por celda, con los mandos de fábrica (21 péndulos) y sin sonido.
+
+| Gráfica y nivel  | Tamaño    | Cuadros/s | P99 (ms) | ms por cuadro | ms de CPU |
+| ---------------- | --------- | --------- | -------- | ------------- | --------- |
+| RTX 4050, ultra  | 1440×900  | 128       | 20.8     | 3.35          | 4.3       |
+| RTX 4050, ultra  | 1920×1080 | 136.7     | 14       | 3.28          | 3.8       |
+| Intel UHD, bajo  | 1440×900  | 142       | 13.8     | 3.61          | 3.5       |
+| Intel UHD, bajo  | 1920×1080 | 139.4     | 13.9     | 4.07          | 4.2       |
+| Intel UHD, bajo  | 390×844   | 144       | 7.4      | 0.77          | 1.3       |
+| Intel UHD, medio | 1440×900  | 144       | 7.2      | 2.65          | 2.1       |
+| Intel UHD, medio | 1920×1080 | 143.3     | 7.3      | 3.57          | 4.0       |
+| Intel UHD, medio | 390×844   | 144       | 7.4      | 0.92          | 1.5       |
+| Intel UHD, alto  | 1440×900  | 141       | 13.9     | 3.62          | 3.9       |
+| Intel UHD, alto  | 1920×1080 | 123.3     | 14.1     | 5.36          | 5.9       |
+
+Bajo y medio pasan de 60 cuadros por segundo en los tres tamaños, también en el 1 % más lento. El automático llega a ultra en la RTX y a alto en la Intel, los dos a 144 (P99 de 7.1 y 7.2 ms).
+
+## Frasco
+
 Se hicieron dos corridas seguidas; cada celda dice primera / segunda. Varían bastante porque el equipo no estaba dedicado solo a medir.
 
-## Ultra en la RTX 4050 (3 000 000 de granos, densidad 2)
+### Ultra en la RTX 4050 (3 000 000 de granos, densidad 2)
 
 | Tamaño    | Cuadros/s    | P99 (ms)  | ms por cuadro | ms de CPU |
 | --------- | ------------ | --------- | ------------- | --------- |
@@ -31,7 +52,7 @@ Se hicieron dos corridas seguidas; cada celda dice primera / segunda. Varían ba
 
 La media queda por encima de 60 en las dos corridas. En la segunda, el 1 % más lento cae a unos 48 cuadros por segundo. Una tercera corrida aparte dio a 1920×1080 una media de 81.4 y un P99 de 27.8 ms, unos 36 cuadros por segundo en el 1 % más lento: ultra no sostiene 60 en todos los cuadros.
 
-## Intel UHD Graphics
+### Intel UHD Graphics
 
 | Nivel | Tamaño    | Cuadros/s    | P99 (ms)    | ms por cuadro | ms de CPU |
 | ----- | --------- | ------------ | ----------- | ------------- | --------- |
@@ -48,7 +69,7 @@ Bajo y medio llegan a 60 cuadros por segundo en los tres tamaños. La cifra de 1
 
 Ultra no es para esta gráfica: forzado a mano da unos 13 cuadros por segundo a 1440×900.
 
-## El automático (45 s y 10 s de medida, 1440×900)
+### El automático (45 s y 10 s de medida, 1440×900)
 
 | Gráfica   | Recorrido          | Cuadros/s     | P99 (ms) |
 | --------- | ------------------ | ------------- | -------- |

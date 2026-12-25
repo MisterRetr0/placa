@@ -30,6 +30,17 @@ El escenario no tiene reloj propio. Quien lo usa llama `update(dt)` y `render()`
 
 `createStage` acepta `canvas` (obligatorio), `palette`, `reducedMotion`, `orbit`, `maxPixelRatio` (por defecto 2) y `antialias` (por defecto apagado). Sin `reducedMotion`, sigue a `prefers-reduced-motion`.
 
+## Cámara
+
+La cámara orbital (`stage.orbit`) se arrastra, se acerca con la rueda o dos dedos y respeta sus límites. Para pasar de una escena a otra, `setPose` la coloca de golpe, con límites nuevos, y olvida los gestos a medias. Lo que falte vuelve a los valores de fábrica.
+
+```ts
+import { createStage } from '@placa/render';
+
+const stage = createStage({ canvas: document.querySelector('canvas') as HTMLCanvasElement });
+stage.orbit.setPose({ distance: 13, polar: 1, target: [0, -0.3, 0], minDistance: 9.5 });
+```
+
 ## Cuerpos
 
 `createBody` devuelve un grupo con una pared, capas interiores y un centro de masa.

@@ -8,6 +8,7 @@
   "dependencies": {
     "@placa/controls": "0.1.0",
     "@placa/core": "0.1.0",
+    "@placa/physics": "0.1.0",
     "@placa/render": "0.1.0",
     "@placa/sound": "0.1.0",
     "three": "^0.188.0"

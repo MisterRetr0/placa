@@ -4,7 +4,7 @@ Simulaciones abiertas de física, agentes que aprenden y neurociencia. Por amor 
 
 Placa está hecha de piezas sueltas. Puedes usar la suite completa o llevarte un solo modelo para tu propio simulador, tu clase o tu investigación.
 
-> Estado: los modelos funcionan y están probados. La suite ya tiene su catálogo y un primer laboratorio de demostración; los demás vienen después.
+> Estado: los modelos funcionan y están probados. La suite ya tiene su catálogo, el laboratorio de péndulos y una demostración; los demás laboratorios vienen después.
 
 ## Probarla
 
