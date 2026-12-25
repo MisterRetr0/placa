@@ -1,6 +1,6 @@
 # Rendimiento
 
-Medido el 2026-12-24 con la suite compilada, en un portátil con NVIDIA GeForce RTX 4050 Laptop GPU e Intel UHD Graphics (procesador Intel Core i5-12450HX), Windows 11 y pantalla de 144 Hz.
+Medido el 2026-12-24, salvo donde se diga, con la suite compilada, en un portátil con NVIDIA GeForce RTX 4050 Laptop GPU e Intel UHD Graphics (procesador Intel Core i5-12450HX), Windows 11 y pantalla de 144 Hz.
 
 ## Cómo repetirlo
 
@@ -57,6 +57,61 @@ Una corrida de 8 s por celda, con los mandos de fábrica (asfalto, relieve 0.15 
 | Intel UHD, alto  | 1920×1080 | 104       | 14.2     | 6.55          | 1.47      |
 
 Bajo y medio pasan de 60 cuadros por segundo en los tres tamaños, también en el 1 % más lento. El automático llega a ultra en la RTX y a alto en la Intel.
+
+## Cimática
+
+Medido el 2026-12-25. Una corrida de 8 s por celda, con los mandos de fábrica y sin sonido. El respaldo en CPU se fuerza con `--backend=cpu`.
+
+### Granos en WebGPU
+
+| Gráfica y nivel  | Tamaño    | Granos    | Cuadros/s | P99 (ms) | ms por cuadro | ms de CPU |
+| ---------------- | --------- | --------- | --------- | -------- | ------------- | --------- |
+| RTX 4050, ultra  | 1440×900  | 1 000 000 | 144       | 7.1      | 0.66          | 0.75      |
+| RTX 4050, ultra  | 1920×1080 | 1 000 000 | 144       | 7.1      | 1.64          | 0.74      |
+| Intel UHD, bajo  | 1440×900  | 40 000    | 144       | 7.2      | 2.96          | 1.05      |
+| Intel UHD, bajo  | 1920×1080 | 40 000    | 144       | 7.2      | 2.79          | 1.09      |
+| Intel UHD, bajo  | 390×844   | 40 000    | 144       | 7.1      | 1.00          | 0.88      |
+| Intel UHD, medio | 1440×900  | 100 000   | 136.6     | 14       | 3.83          | 1.01      |
+| Intel UHD, medio | 1920×1080 | 100 000   | 98.4      | 14.1     | 5.36          | 1.72      |
+| Intel UHD, medio | 390×844   | 100 000   | 144       | 7.2      | 1.17          | 0.95      |
+| Intel UHD, alto  | 1440×900  | 250 000   | 82.7      | 21       | 6.65          | 1.42      |
+| Intel UHD, alto  | 1920×1080 | 250 000   | 63.8      | 21.1     | 8.99          | 2.27      |
+
+La meta de ultra, un millón de granos a 60 cuadros por segundo a 1440×900 en la RTX, se cumple con holgura. Aquí los «ms por cuadro» se quedan cortos: la arena avanza 120 veces por segundo, y sin esperar al refresco muchos cuadros no tienen nada nuevo que calcular.
+
+### Respaldo en CPU
+
+| Gráfica y nivel  | Tamaño    | Granos  | Cuadros/s | P99 (ms) | ms por cuadro | ms de CPU |
+| ---------------- | --------- | ------- | --------- | -------- | ------------- | --------- |
+| RTX 4050, ultra  | 1440×900  | 160 000 | 108.7     | 20.9     | 4.81          | 9.89      |
+| RTX 4050, ultra  | 1920×1080 | 160 000 | 105.3     | 20.8     | 7.74          | 12.47     |
+| Intel UHD, bajo  | 1440×900  | 12 000  | 144       | 7.2      | 2.72          | 2.05      |
+| Intel UHD, bajo  | 1920×1080 | 12 000  | 144       | 7.2      | 2.40          | 2.63      |
+| Intel UHD, bajo  | 390×844   | 12 000  | 144       | 7.5      | 0.88          | 2.15      |
+| Intel UHD, medio | 1440×900  | 40 000  | 143.5     | 7.3      | 2.95          | 4.14      |
+| Intel UHD, medio | 1920×1080 | 40 000  | 138.3     | 14       | 4.29          | 3.55      |
+| Intel UHD, medio | 390×844   | 40 000  | 144       | 7.4      | 0.85          | 4.43      |
+| Intel UHD, alto  | 1440×900  | 100 000 | 136.2     | 14       | 4.94          | 5.83      |
+| Intel UHD, alto  | 1920×1080 | 100 000 | 97.7      | 14.2     | 7.40          | 7.87      |
+
+Bajo y medio pasan de 60 cuadros por segundo en los tres tamaños con los dos cálculos, también en el 1 % más lento. Alto y ultra no siempre: su media pasa de 60, pero el 1 % más lento cae a unos 48 en la Intel con WebGPU y en la RTX con el respaldo.
+
+El automático llegó a ultra en la RTX (144 con WebGPU, 122.4 con el respaldo) y a alto en la Intel (64.3 y 131.8). El 64.3 es de cuando alto tenía 400 000 granos; se bajó a 250 000 por esa cifra y el automático no se repitió.
+
+### ¿Calculan lo mismo?
+
+```bash
+node scripts/compare-cimatica.mjs
+```
+
+Compara 200 000 granos en cinco ajustes de mandos y cinco momentos, de 0 a 960 pasos. El azar es distinto en cada versión, así que se compara el reparto: D es la distancia de Kolmogórov-Smirnov entre las distribuciones de |amplitud| bajo los granos. Dos corridas correctas pasan de 0.0062 una vez en mil.
+
+| Gráfica   | Comparaciones dentro | Peor D (tope 0.0062) | Peor diferencia de orden |
+| --------- | -------------------- | -------------------- | ------------------------ |
+| RTX 4050  | 25 de 25             | 0.0037               | 0.0028                   |
+| Intel UHD | 25 de 25             | 0.0037               | 0.0028                   |
+
+La CPU contra sí misma, con otra semilla, da hasta 0.0044. El tope del orden son 4 errores típicos y cambia en cada caso, de 0.0008 a 0.0096. Sin pasos, cuando el azar todavía no entra, D es de 0.00001 como mucho.
 
 ## Frasco
 

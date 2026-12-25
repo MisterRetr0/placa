@@ -2,7 +2,7 @@
 
 Lo que se ve en la suite: un escenario Three.js con cuerpos de interior radiográfico, estelas, polvo en órbita, placas de color, cámara orbital y un fondo de cuadrícula que se hunde bajo los cuerpos.
 
-Los cuerpos, las estelas, las partículas y las placas necesitan un navegador con WebGL. La cuadrícula (`SpringGrid`), los niveles de calidad y el piloto automático son datos y cuentas: corren en Node.
+Los cuerpos, las estelas, las partículas y las placas necesitan un navegador con WebGL; el cálculo en la gráfica, uno con WebGPU. La cuadrícula (`SpringGrid`), los niveles de calidad y el piloto automático son datos y cuentas: corren en Node.
 
 ## Uso mínimo
 
@@ -105,6 +105,35 @@ dust.time = seconds; // segundos de vida de la nube; si no cambia, queda quieta
 ```
 
 Las órbitas son circulares, con la tercera ley de Kepler, y no hay choques ni atracción entre granos. Es decoración, no una simulación.
+
+## Cálculo en WebGPU
+
+El escenario dibuja con WebGL 2. Para calcular mucho hay una puerta aparte a WebGPU: pinta en un lienzo y Three.js lo usa como textura, sin que los datos vuelvan al procesador.
+
+```ts
+import { ComputePicture, openCompute, PICTURE_FORMAT } from '@placa/render';
+
+const compute = await openCompute(); // undefined si aquí no hay WebGPU
+if (compute) {
+  const { device } = compute;
+  compute.onLost(() => console.log('Toca seguir en el procesador'));
+  const picture = new ComputePicture(device, 512, 512);
+  // En cada cuadro, justo antes de stage.render():
+  const encoder = device.createCommandEncoder();
+  const view = picture.target();
+  encoder
+    .beginRenderPass({ colorAttachments: [{ view, loadOp: 'clear', storeOp: 'store' }] })
+    .end();
+  device.queue.submit([encoder.finish()]);
+  console.log(picture.texture, PICTURE_FORMAT); // para un material, y para la tubería
+}
+```
+
+- Hay que enviar las órdenes en la misma tarea en que dibuja Three.js: el lienzo se vacía después.
+- La textura lleva datos, no color, y su primera fila es `v = 0`.
+- `onLost` avisa una vez si el dispositivo se pierde o rechaza una orden. Ten siempre una versión en CPU.
+- `BUFFER_USAGE`, `SHADER_STAGE` y `MAP_READ` son las banderas de WebGPU, que TypeScript 6 no declara.
+- WebGPU y WebGL eligen gráfica por separado. Si caen en distintas, la copia pasa por la memoria del equipo.
 
 ## Placas
 

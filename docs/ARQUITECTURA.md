@@ -31,7 +31,7 @@ interface Simulation {
 }
 ```
 
-Con eso un modelo ya se puede barrer con `sweep`. `DoublePendulum`, `LifNetwork`, `Kuramoto`, `SpringGrid`, `PendulumArray` y el frasco de la suite (`Vessel`) ya lo cumplen. Los demás tienen `step` con parámetros propios y se adaptan en la fase 2, al construir su laboratorio.
+Con eso un modelo ya se puede barrer con `sweep`. `DoublePendulum`, `LifNetwork`, `Kuramoto`, `SpringGrid`, `PendulumArray`, `Cymatics` y el frasco de la suite (`Vessel`) ya lo cumplen. Los demás tienen `step` con parámetros propios y se adaptan en la fase 2, al construir su laboratorio.
 
 ## El contrato de un laboratorio
 
@@ -71,6 +71,8 @@ interface LabInstance {
 - `rng`: azar con semilla.
 - `values`: el valor de cada parámetro. Son los de la persona si ya estuvo en ese laboratorio.
 - `flash()`: pide permiso para un destello. Hay un solo límite para toda la suite, medido con el reloj real.
+- `setParam(id, valor)`: mueve un mando desde la escena, por ejemplo al tocarla. La perilla gira y el valor llega a `onParam` como si la hubiera movido la persona.
+- `compute()`: un dispositivo de WebGPU, o nada si no hay o si la URL pide `?backend=cpu`. Quien lo use lleva su versión en CPU, vuelve a ella si `onLost` avisa y lo suelta con `dispose()`.
 - `signal`: se aborta si la persona cambia de laboratorio.
 
 ### Añadir un laboratorio
@@ -103,6 +105,7 @@ Crea `apps/suite/src/labs/<nombre>/index.ts` con un `export default` de tipo `La
 | Criaturas      | 1/240 s            | Euler semi-implícito                |
 | Cuadrícula     | 1/240 s            | Euler semi-implícito                |
 | Frasco         | 1/240 s            | Verlet de velocidad                 |
+| Arena          | 1/120 s            | Paseo al azar, un vuelo cada 12     |
 | Schrödinger 2D | 0.2 (adimensional) | Visscher, estable si dt < 2/(4 + V) |
 | Neuronas LIF   | 1/10000 s o menos  | Solución exacta entre disparos      |
 
@@ -115,4 +118,4 @@ Orden en que se busca velocidad, y solo después de medir:
 3. WebGPU: campos y partículas, donde cada celda hace lo mismo.
 4. WASM: contactos y cuerpos rígidos, con un motor ya probado.
 
-Una versión rápida siempre se compara con la versión simple, que se queda en el repo como referencia.
+Una versión rápida siempre se compara con la versión simple, que se queda en el repo como referencia. La arena de Cimática lo hace así: `Sand` es la referencia, `labs/cimatica/gpu.ts` la rápida, y `node scripts/compare-cimatica.mjs` dice si se reparten igual.

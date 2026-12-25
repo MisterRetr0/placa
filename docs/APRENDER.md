@@ -38,7 +38,7 @@ Una ruta para entender lo que hay debajo. Cada parada tiene una idea, un archivo
 
 **Idea.** Un objeto que vibra tiene figuras favoritas. Cualquier vibración es una suma de ellas.
 
-**Leer.** `packages/physics/src/plate.ts`.
+**Leer.** `packages/physics/src/plate.ts`. En la suite, el laboratorio "Cimática".
 
 **Romper.** Deja un solo modo activo y compara la figura con la suma completa.
 

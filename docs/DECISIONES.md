@@ -2,6 +2,18 @@
 
 Una entrada por decisión que cueste deshacer. La más reciente arriba. Formato: qué, por qué, qué se descartó.
 
+## 2026-12-25. La arena se calcula en WebGPU y se mira en WebGL
+
+**Qué.** El escenario sigue en WebGL 2. `openCompute` y `ComputePicture` (`@placa/render`) abren un dispositivo de WebGPU y prestan un lienzo donde pinta; Three.js lo usa como textura sobre la placa. Los granos nunca vuelven al procesador: para medir baja un histograma de 65 números unas dos veces por segundo, sin esperar. Un laboratorio pide el dispositivo con `ctx.compute()`; si no hay, si se pierde o con `?backend=cpu`, la misma arena corre en `Cymatics` (`@placa/physics`), que es la referencia. `scripts/compare-cimatica.mjs` compara las dos. `ctx.setParam()` deja que un toque en la escena mueva su mando.
+**Por qué.** Pasar todo el escenario a `WebGPURenderer` obligaría a reescribir cada sombreador y a mantener dos por la gente sin WebGPU. Pintar los granos en una textura cuesta lo mismo con cualquier cámara y sirve igual al respaldo.
+**Descartado.** Leer las posiciones en cada cuadro para dibujarlas con WebGL (16 MB por cuadro con un millón de granos) y mover los granos en texturas de WebGL 2 (sin búferes ni sumas atómicas para medir).
+
+## 2026-12-25. Los granos vuelan por turnos y tienen un salto mínimo
+
+**Qué.** En `Sand` cada grano despega una vez cada 12 pasos, en línea recta y rebotando en la orilla. Reposa donde la vibración no llega a 1 g y, si despega, vuela al menos 0.012 lados de placa. El número de pasos por cuadro no cambia el resultado.
+**Por qué.** Con saltos en cada paso los granos temblaban y no se veían volar. Sin salto mínimo se paraban en las dos orillas de cada línea nodal y la dibujaban doble.
+**Descartado.** Aflojar la prueba de que la arena termina en las líneas nodales: sigue igual y ahora pasa con más margen (0.153 a 0.023).
+
 ## 2026-12-24. El carro tiene topes, se rescata solo y puede escribir sus medidas
 
 **Qué.** `Gauge` admite `text` para las medidas que se dicen con palabras. En pantallas anchas las medidas quedan fijas al pie del panel, en todos los laboratorios. `Vehicle` suma puntos de contacto en los aros y en lo alto del centro de masa, que solo actúan si el carro se inclina. Las perillas llegan a 3 m/s por rueda, 50 kg, 0.3 m de masa adelante y 0.6 m hacia arriba. El contorno ideal vuelve al carro si se aleja 5 m y el carro volcado se reinicia a los 6 s.

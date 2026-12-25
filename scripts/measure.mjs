@@ -1,9 +1,11 @@
 /**
  * Mide la suite compilada en las dos gráficas de un portátil y saca capturas : )
  *
- *   node scripts/measure.mjs [carpeta-de-capturas] [--lab=pendulos] [--seconds=8] [--headed]
+ *   node scripts/measure.mjs [carpeta-de-capturas] [--lab=pendulos] [--backend=cpu]
+ *                             [--quality=high] [--seconds=8] [--headed]
  *
- * Sin --lab se mide el que abre primero.
+ * Sin --lab se mide el que abre primero. Con --backend=cpu se mide el respaldo sin WebGPU.
+ * Con --quality se mide solo ese nivel, sin el automático.
  *
  * Por defecto sin ventana: así nadie la tapa ni le pasa el cursor por encima a media
  * medida. Con --headed se ve, y se suma el costo de presentarla en pantalla.
@@ -27,7 +29,10 @@ const seconds = Number(flag('seconds') || 8);
 const lab = flag('lab');
 /** El laboratorio se elige por la ruta, detrás de la calidad. */
 const hash = lab ? `#${lab}` : '';
-const prefix = lab ? `${lab}-` : '';
+/** Sin `cpu`, cada laboratorio usa WebGPU si puede. */
+const backend = flag('backend');
+const only = flag('quality');
+const prefix = `${lab ? `${lab}-` : ''}${backend ? `${backend}-` : ''}`;
 const shots = args.find((a) => !a.startsWith('--')) ?? join(tmpdir(), 'placa-capturas');
 
 const GPUS = {
@@ -132,7 +137,7 @@ const sample = (page, ms) =>
 
 async function measure(browser, gpu, quality, size, url) {
   const { flag: gpuFlag, expected } = GPUS[gpu];
-  const target = `${url}?quality=${quality}${hash}`;
+  const target = `${url}?quality=${quality}${backend && `&backend=${backend}`}${hash}`;
   const result = { gpu, quality, size: size.join('×'), browser: browser.name };
 
   const paced = await open(browser.options, [gpuFlag], target, size);
@@ -161,6 +166,7 @@ async function measure(browser, gpu, quality, size, url) {
     frameMs: +uncapped.mean.toFixed(2),
     cpuMs: +info.cpuMs.toFixed(2),
     particles: info.particles,
+    webgpu: info.webgpu ?? 0,
     pixelRatio: +info.pixelRatio.toFixed(2),
   };
 }
@@ -170,7 +176,7 @@ async function settle(browser, gpu, url, size) {
   const { browser: instance, page } = await open(
     browser.options,
     [GPUS[gpu].flag],
-    url + hash,
+    `${url}${backend && `?backend=${backend}`}${hash}`,
     size,
   );
   await page.waitForTimeout(45_000);
@@ -202,6 +208,7 @@ const missing = [];
 
 try {
   for (const { gpu, quality, sizes } of PLAN) {
+    if (only && quality !== only) continue;
     const browser = await browserFor(gpu, url);
     if (!browser) {
       missing.push(`${gpu} ${quality}`);
@@ -213,7 +220,7 @@ try {
       console.log(JSON.stringify(row));
     }
   }
-  for (const gpu of Object.keys(GPUS)) {
+  for (const gpu of only ? [] : Object.keys(GPUS)) {
     const browser = await browserFor(gpu, url);
     if (!browser) continue;
     const row = await settle(browser, gpu, url, DESKTOP[0]);
@@ -225,7 +232,7 @@ try {
 }
 
 console.table(results.map((row) => ({ ...row, renderer: undefined })));
-console.table(automatic);
+if (automatic.length) console.table(automatic);
 if (missing.length) console.log(`No se logró la gráfica pedida: ${missing.join(', ')}`);
 console.log(errors.length ? `Errores de consola:\n${errors.join('\n')}` : 'Sin errores de consola');
 console.log(`Capturas en ${shots}`);

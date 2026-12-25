@@ -9,7 +9,7 @@ import {
   type Readout,
 } from '@placa/controls';
 import { createRng } from '@placa/core';
-import { QUALITY, type QualityLevel, type Stage } from '@placa/render';
+import { QUALITY, type Compute, type QualityLevel, type Stage } from '@placa/render';
 import type { SoundEngine } from '@placa/sound';
 import type { LabContext, LabDefinition, LabInstance, Param, ParamValue } from './lab.js';
 
@@ -17,6 +17,8 @@ export interface HostOptions {
   stage: Stage;
   sound: SoundEngine;
   flash: () => boolean;
+  /** Abre WebGPU, o nada si no hay o no se quiere. */
+  compute: () => Promise<Compute | undefined>;
   /** El nivel de calidad de ahora. */
   level: () => QualityLevel;
   /** Las perillas del laboratorio van antes de este mando del núcleo. */
@@ -32,6 +34,8 @@ interface Mounted {
   instance: LabInstance | undefined;
   readonly abort: AbortController;
   readonly controls: { dispose(): void }[];
+  /** Pone un valor en su mando y devuelve el que quedó, ya en su escalón. */
+  readonly setters: Map<string, (value: ParamValue) => ParamValue>;
   readonly gauges: Map<string, Readout>;
   /** Las palabras de las medidas que no son números. */
   readonly words: Map<string, string>;
@@ -51,11 +55,12 @@ export class LabHost {
 
   async load(lab: LabDefinition): Promise<void> {
     this.unload();
-    const { stage, sound, flash, level, message } = this.options;
+    const { stage, sound, flash, compute, level, message } = this.options;
     const mounted: Mounted = {
       instance: undefined,
       abort: new AbortController(),
       controls: [],
+      setters: new Map(),
       gauges: new Map(),
       words: new Map(),
     };
@@ -91,6 +96,13 @@ export class LabHost {
       stage,
       sound,
       flash,
+      compute,
+      setParam: (id, value) => {
+        const set = mounted.setters.get(id);
+        if (!set) throw new RangeError(`No hay un mando «${id}»`);
+        const next = set(value);
+        if (next !== values[id]) change(id, next);
+      },
       rng: createRng(7),
       values: given,
       signal: mounted.abort.signal,
@@ -175,13 +187,33 @@ export class LabHost {
       });
       this.options.knobsBefore.before(knob.element);
       mounted.controls.push(knob);
+      mounted.setters.set(id, (next) => {
+        knob.set(Number(next));
+        return knob.value;
+      });
       return;
     }
-    const control =
-      param.kind === 'switch'
-        ? createSwitch({ label, value: Boolean(value), onChange })
-        : createChoice({ label, options: param.options, value: String(value), onChange });
+    if (param.kind === 'switch') {
+      const control = createSwitch({ label, value: Boolean(value), onChange });
+      this.options.extras.append(control.element);
+      mounted.controls.push(control);
+      mounted.setters.set(id, (next) => {
+        control.set(Boolean(next));
+        return Boolean(next);
+      });
+      return;
+    }
+    const control = createChoice({
+      label,
+      options: param.options,
+      value: String(value),
+      onChange,
+    });
     this.options.extras.append(control.element);
     mounted.controls.push(control);
+    mounted.setters.set(id, (next) => {
+      control.set(String(next));
+      return String(next);
+    });
   }
 }

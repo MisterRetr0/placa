@@ -10,6 +10,7 @@ import {
   createStage,
   FrameMeter,
   isDark,
+  openCompute,
   PALETTES,
   QUALITY,
   QUALITY_LEVELS,
@@ -41,7 +42,8 @@ const flashes = new FlashLimiter();
 const gpu = readGpu(stage.renderer.getContext());
 // Probar ultra en una integrada solo daría unos segundos a tirones: no se intenta.
 const ceiling: QualityLevel = gpu.kind === 'integrated' ? 'high' : 'ultra';
-const requested = new URLSearchParams(location.search).get('quality');
+const query = new URLSearchParams(location.search);
+const requested = query.get('quality');
 let choice: QualityChoice = QUALITY_LEVELS.includes(requested as QualityLevel)
   ? (requested as QualityLevel)
   : 'auto';
@@ -139,6 +141,8 @@ const host = new LabHost({
   stage,
   sound,
   flash: () => flashes.allow(performance.now() / 1000),
+  // Con `?backend=cpu` se ve la versión de referencia aunque haya WebGPU : )
+  compute: () => (query.get('backend') === 'cpu' ? Promise.resolve(undefined) : openCompute()),
   level: () => level,
   knobsBefore: speed.element,
   extras: byId('extras'),

@@ -37,10 +37,11 @@ Ficha de cada laboratorio: qué se juega, qué se ve, qué se oye y qué se mide
 
 ### Cimática
 
-- **Jugar:** frecuencia, fuerza, grosor y punto de apoyo.
-- **Ver:** miles de granos que huyen de lo que vibra y se quedan en las líneas quietas.
+- **Jugar:** frecuencia, fuerza, grosor y punto de apoyo. El apoyo también se mueve tocando la placa, y un botón vuelve a esparcir la arena.
+- **Ver:** miles de granos, un millón en ultra, que huyen de lo que vibra y se quedan en las líneas quietas. Lo único teñido es el apoyo: más, cuanto más fuerte empuja.
 - **Oír:** el mismo tono que mueve la placa.
-- **Medir:** modo dominante y orden de la arena.
+- **Medir:** modo dominante (medias ondas a lo ancho y a lo largo) y orden de la arena: 0 % repartida al azar, 100 % toda donde la placa no se mueve.
+- **Cuidados:** la placa se ondula despacio, una vez cada 2.6 s y con el hundimiento exagerado, como bajo una luz estroboscópica; a su ritmo real sería un parpadeo. Las figuras tienen la simetría correcta, pero los hercios no son los de una placa de borde libre. La fuerza es la del punto que más vibra, así que un mal apoyo cambia la figura y no la debilita. Los granos no chocan ni se amontonan. Por debajo de 1 g no despega ninguno. Con WebGPU la arena se calcula en la gráfica; sin él, o con `?backend=cpu`, en el procesador con menos granos.
 
 ## Cuántica, desde cero
 

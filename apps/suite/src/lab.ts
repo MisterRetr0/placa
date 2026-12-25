@@ -6,7 +6,14 @@
  * Vive en la app porque une `render` y `sound`, que entre sí no se conocen.
  */
 import type { Rng } from '@placa/core';
-import type { Attractor, OrbitOptions, QualityLevel, QualitySettings, Stage } from '@placa/render';
+import type {
+  Attractor,
+  Compute,
+  OrbitOptions,
+  QualityLevel,
+  QualitySettings,
+  Stage,
+} from '@placa/render';
 import type { SoundEngine } from '@placa/sound';
 import type { Ray } from 'three';
 
@@ -89,6 +96,16 @@ export interface LabContext {
   readonly rng: Rng;
   /** Valor de cada parámetro, por su `id`. Son los de la persona si ya estuvo aquí. */
   readonly values: Readonly<Record<string, ParamValue>>;
+  /**
+   * Mueve un mando desde la escena, por ejemplo al tocarla: la perilla gira, se recuerda y
+   * llega a `onParam` como si la hubiera movido la persona.
+   */
+  setParam(id: string, value: ParamValue): void;
+  /**
+   * Un dispositivo de WebGPU, o nada si no hay o se pidió `?backend=cpu`. Quien lo use lleva
+   * siempre su versión en CPU, que es la referencia, y lo suelta con `dispose()`.
+   */
+  compute(): Promise<Compute | undefined>;
   /** Pide permiso para un destello y lo anota: nunca más de tres por segundo real : ) */
   flash(): boolean;
   /**
