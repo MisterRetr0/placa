@@ -277,3 +277,26 @@ En la integrada el automático no prueba ultra.
 - Teléfonos reales: 390×844 es el tamaño emulado en el portátil, con densidad 1.
 - Pantallas de 60 Hz: el automático solo se probó ahí con una pantalla simulada (`tests/quality.test.ts`).
 - Firefox y Safari.
+
+## Pendiente: destellos en Péndulos
+
+:C Péndulos pasa del tope de destellos. Si la luz que parpadea te afecta, no abras ese laboratorio todavía.
+
+Medido con `scripts/measure-flashes.mjs` en la RTX 4050, nivel medio, 1440×900, 6 s por placa y una sola corrida. El tope es 25 % del recuadro destellando a la vez.
+
+| Placa                    | De fábrica (%) | Mandos extremos (%) |
+| ------------------------ | -------------- | ------------------- |
+| Radiografía              | 21.8           | 51.2                |
+| Histología               | 70.6           | 93.2                |
+| Fluorescencia            | 11.6           | 39.8                |
+| Plata                    | 71.9           | 91.5                |
+| Diatomea                 | 69.3           | 90.4                |
+| Radiografía, invertida   | 76.3           | 94.3                |
+| Histología, invertida    | 1.5            | 26.9                |
+| Fluorescencia, invertida | 61.6           | 87.1                |
+| Plata, invertida         | 23.0           | 51.3                |
+| Diatomea, invertida      | 16.4           | 46.9                |
+
+De fábrica: `node scripts/measure-flashes.mjs --lab=pendulos --seconds=6`. Extremo: lo mismo con `--set=Cantidad:32 --set=Tinte:0.2 --set=Gravedad:25 --set=Ángulo:60 --set=Tiempo:2`.
+
+Faltan las medidas de Carro, Cimática y Frasco.
