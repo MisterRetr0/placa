@@ -16,7 +16,7 @@ Son tres cosas distintas que comparten forma. La suite permite conectarlas y mir
 
 - **LIF:** la neurona se llena como un balde con un agujero y se vacía al disparar. Su frecuencia tiene fórmula exacta y la prueba la compara.
 - **Kuramoto:** ritmos que se contagian. La sincronía aparece al pasar un acoplamiento crítico conocido.
-- **STDP (fase 4):** una conexión se fortalece si la neurona de origen dispara justo antes que la de destino.
+- **STDP:** una conexión se fortalece si la neurona de origen dispara justo antes que la de destino. Se prueba contra la curva teórica.
 
 ## Disparadores sensoriales
 
@@ -30,7 +30,7 @@ Consecuencia para el diseño: nada de una fórmula universal. Los disparadores s
 
 ## El puente
 
-Contrato previsto para la fase 4:
+El contrato vive en `@placa/core`, y `TriggerInput` de `@placa/neuro` lo recibe como voltaje en una red LIF:
 
 ```ts
 interface Trigger {
@@ -40,7 +40,7 @@ interface Trigger {
 }
 ```
 
-Cualquier laboratorio puede emitir disparadores. Una red LIF los recibe como corriente, el sonido como notas y la placa como luz.
+La idea es que cualquier laboratorio pueda emitirlos, y que el sonido los reciba como notas y la placa como luz. Esa conexión en la suite es parte de la fase 4 y todavía no está hecha.
 
 ## Cuidados
 
