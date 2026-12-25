@@ -20,6 +20,7 @@ import {
 } from '@placa/render';
 import { createSoundEngine, noteFrequency } from '@placa/sound';
 import { SphereGeometry } from 'three';
+import { FlashLimiter } from './flash.js';
 import './style.css';
 import { Vessel, type Surface } from './vessel.js';
 
@@ -58,7 +59,7 @@ stage.setAttractors([
 let time = 0;
 let tinted = 0;
 let dye = 0;
-let lastTint = -1;
+const flashes = new FlashLimiter();
 let contacts = 0;
 const lastNote = vessel.balls.map(() => -1);
 /** Las esferas chicas suenan más agudas. */
@@ -75,9 +76,8 @@ vessel.onContact = (ball: number, surface: Surface, speed: number) => {
       decay: surface === 'core' ? 1.8 : 1,
     });
   }
-  // Un solo tinte a la vez y nunca más de tres encendidos por segundo (WCAG 2.3.1).
-  if (speed > 0.5 && time - lastTint > 0.4) {
-    lastTint = time;
+  // Un solo tinte a la vez, y el límite de destellos se mide con el reloj real : )
+  if (speed > 0.5 && flashes.allow(performance.now() / 1000)) {
     tinted = ball;
     dye = 1;
   }
@@ -217,8 +217,12 @@ for (const [value, name] of Object.entries(QUALITY_NAMES)) select.add(new Option
 select.value = choice;
 select.addEventListener('change', () => {
   choice = select.value as QualityChoice;
-  if (choice === 'auto') auto = new AutoQuality(level, ceiling);
-  else applyQuality(choice);
+  if (choice === 'auto') {
+    auto = new AutoQuality(level, ceiling);
+    // Si venía de un nivel sobre el techo, se baja ya, sin esperar a medir : )
+    if (auto.level !== level) applyQuality(auto.level);
+    else report();
+  } else applyQuality(choice);
   meter.reset();
 });
 
