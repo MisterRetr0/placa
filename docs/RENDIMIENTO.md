@@ -356,6 +356,19 @@ Péndulos en la RTX 4050, sin esperar al refresco, la mejor de dos corridas, en 
 
 Estas cifras no sirven para decir cuánto cuesta el freno, ni que acelere nada: había otros programas usando el equipo, y la temperatura no se vigiló y pudo limitar la gráfica. Solo dicen que el costo no sobresale del ruido. Falta repetirlas con el equipo libre y frío. En la gráfica Intel, el nivel alto sí perdía cuadros con el promedio a resolución completa (76.1 a 59.6 por segundo en 1440×900, una corrida); con la versión final no se midió.
 
+## Ultra en la RTX 4050 con el freno de destellos
+
+Medido el 2026-12-26 con `node scripts/measure.mjs carpeta --lab=<laboratorio> --gpu=rtx --seconds=6`, una corrida, empezando con la gráfica a 65 °C o menos. Faltan Cuerpos y Frasco. La Intel no se volvió a medir.
+
+| Laboratorio | 1440×900: cuadros/s, P99 (ms) | 1920×1080: cuadros/s, P99 (ms) | °C al terminar |
+| ----------- | ----------------------------- | ------------------------------ | -------------- |
+| Péndulos    | 139, 13.9                     | 132.4, 20.7                    | 70             |
+| Carro       | 144, 7.2                      | 144, 7.3                       | 68             |
+| Cimática    | 144, 7.1                      | 144, 7.1                       | 83             |
+| Atlas       | 144, 7.1                      | 144, 7.1                       | 86             |
+
+La media pasa de 60 cuadros por segundo en todos. Péndulos a 1920×1080 tuvo su 1 % más lento en unos 48.
+
 ## Sin comprobar
 
 - Teléfonos reales: 390×844 es el tamaño emulado en el portátil, con densidad 1.

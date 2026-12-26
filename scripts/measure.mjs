@@ -1,7 +1,7 @@
 /**
  * Mide la suite compilada en las dos gráficas de un portátil y saca capturas : )
  *
- *   node scripts/measure.mjs [carpeta-de-capturas] [--lab=pendulos] [--backend=cpu]
+ *   node scripts/measure.mjs [carpeta-de-capturas] [--lab=pendulos] [--backend=cpu] [--gpu=rtx]
  *                             [--quality=high] [--seconds=8] [--headed]
  *
  * Sin --lab se mide el que abre primero. Con --backend=cpu se mide el respaldo sin WebGPU.
@@ -32,6 +32,8 @@ const hash = lab ? `#${lab}` : '';
 /** Sin `cpu`, cada laboratorio usa WebGPU si puede. */
 const backend = flag('backend');
 const only = flag('quality');
+/** Con --gpu=rtx o --gpu=intel se mide una sola gráfica. */
+const onlyGpu = flag('gpu');
 const prefix = `${lab ? `${lab}-` : ''}${backend ? `${backend}-` : ''}`;
 const shots = args.find((a) => !a.startsWith('--')) ?? join(tmpdir(), 'placa-capturas');
 
@@ -208,7 +210,7 @@ const missing = [];
 
 try {
   for (const { gpu, quality, sizes } of PLAN) {
-    if (only && quality !== only) continue;
+    if ((only && quality !== only) || (onlyGpu && gpu !== onlyGpu)) continue;
     const browser = await browserFor(gpu, url);
     if (!browser) {
       missing.push(`${gpu} ${quality}`);
@@ -220,7 +222,7 @@ try {
       console.log(JSON.stringify(row));
     }
   }
-  for (const gpu of only ? [] : Object.keys(GPUS)) {
+  for (const gpu of only ? [] : Object.keys(GPUS).filter((g) => !onlyGpu || g === onlyGpu)) {
     const browser = await browserFor(gpu, url);
     if (!browser) continue;
     const row = await settle(browser, gpu, url, DESKTOP[0]);
