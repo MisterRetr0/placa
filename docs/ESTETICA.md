@@ -16,6 +16,8 @@ Los colores salen de tinciones y películas reales, no de una paleta de neón. C
 
 El tinte marca lo que importa: un umbral cruzado, un músculo activo, una rueda que resbala, una neurona que dispara. Si todo está teñido, nada lo está.
 
+La regla del tinte único vale para los objetos. Los mapas de datos usan todo el color que su escala necesite: luminosidad uniforme para magnitudes, escala circular para ángulos y fases, dos tonos desde un neutro para diferencias. Siempre con leyenda, revisado para daltonismo y con el mismo tope de destellos.
+
 Un interruptor invierte la placa entre negativo y positivo, como mirar la película al trasluz.
 
 ## Material radiográfico
