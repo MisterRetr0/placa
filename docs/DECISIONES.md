@@ -2,6 +2,12 @@
 
 Una entrada por decisión que cueste deshacer. La más reciente arriba. Formato: qué, por qué, qué se descartó.
 
+## 2026-12-26. El escenario frena los destellos por zonas, para todos los laboratorios
+
+**Qué.** `Stage.render()` dibuja la escena en un lienzo aparte y `FlashGuard` (`packages/render/src/flash-guard.ts`) cuenta las vueltas de luminancia de cada celda de 8 px. Donde se acercan a tres destellos por segundo, la imagen se dibuja sobre su propio promedio: conserva la nitidez y parte del matiz, pero su luz no se aparta lo bastante como para destellar. Donde hay calma pasa intacta. Ningún laboratorio tiene que hacer nada. El MSAA opcional va ahora en ese lienzo aparte.
+**Por qué.** En Péndulos no destellaba una lenteja sola: cada una pasa por un punto entre 1.2 y 2.2 veces por segundo. Destellaba la suma. Los arcos de varias lentejas, con sus hilos y estelas, se cruzan en la pantalla, y debajo la cuadrícula se hunde con cada una; con todos los cuerpos ocultos, la cuadrícula sola ya daba 59.8 % en Plata. Ningún cuerpo puede saber eso: solo se ve en la imagen ya sumada. En las placas claras es peor, porque absorber luz baja mucho la luminancia. Carro tenía otra versión del mismo problema: con las ruedas a tope, el suelo y el carro giran deprisa en pantalla. La cuenta mira la imagen antes de frenarla, no después: si mirara la salida, el freno se soltaría en cuanto funcionara y volvería a destellar.
+**Descartado.** Bajar la luz de lo que va rápido: arregla un cuerpo, no la suma, y apaga las lentejas justo al cruzar el umbral. Un promedio simple de toda la zona: no destella, pero las lentejas desaparecen. Hundir menos la cuadrícula: con el freno puesto no cambió las cifras. Cambiar el tope o la forma de medir.
+
 ## 2026-12-26. Se publica por versiones desde el cierre de la fase 2
 
 **Qué.** La suite sale en GitHub Pages en cuanto pase el tope de destellos, instalable y usable sin conexión, y cada release la vuelve a publicar. `v0.1.0` es preliminar, con código fuente y la web compilada en zip; cada fase cerrada suma una versión menor (fase 3, `v0.2.0`; 4, `v0.3.0`; 5, `v0.4.0`; 6, `v0.5.0`). Los instaladores, sin firma y con sumas SHA-256, salen en `v0.9.0`, y `v1.0.0` tras la revisión final. Solo se publica con el CI en verde y los destellos bajo el tope. Electron y Tauri se comparan con una prueba real antes de elegir.

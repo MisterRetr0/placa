@@ -9,6 +9,7 @@ import { Scene, Vector3, WebGLRenderer, type Object3D, type PerspectiveCamera } 
 import { Backdrop } from './backdrop.js';
 import { RadiographicBody, type BodyOptions } from './body.js';
 import { Film } from './film.js';
+import { FlashGuard } from './flash-guard.js';
 import { OrbitCamera, type OrbitOptions } from './orbit.js';
 import { ParticleCloud, type ParticleOptions } from './particles.js';
 import type { PixelBudget } from './quality.js';
@@ -36,7 +37,7 @@ export interface StageOptions {
   /** Tope de píxeles reales por píxel de CSS. Por defecto 2. */
   maxPixelRatio?: number;
   /**
-   * MSAA del navegador. Por defecto apagado: los materiales de Placa ya suavizan su borde, y
+   * MSAA de la escena. Por defecto apagado: los materiales de Placa ya suavizan su borde, y
    * en una gráfica integrada cuesta casi la mitad del cuadro. Enciéndelo si agregas mallas
    * con aristas y otros materiales.
    */
@@ -106,7 +107,7 @@ export function createStage(options: StageOptions): Stage {
   };
   const renderer = new WebGLRenderer({
     canvas,
-    antialias,
+    antialias: false, // la escena se dibuja aparte: el MSAA va en ese lienzo
     // Pide la gráfica dedicada. Es solo una petición: Chrome en Windows puede ignorarla :C
     powerPreference: 'high-performance',
   });
@@ -117,6 +118,8 @@ export function createStage(options: StageOptions): Stage {
   let inverted = false;
   const film = new Film(palette);
   const backdrop = new Backdrop(film);
+  const guard = new FlashGuard(renderer, antialias ? 4 : 0);
+  guard.setPlate(film.uniforms.uEmissive.value);
   scene.add(backdrop);
 
   let attractors: readonly Attractor[] = [];
@@ -125,6 +128,7 @@ export function createStage(options: StageOptions): Stage {
   let ratio = 0;
   let deviceRatio = 0;
   let stale = true;
+  let elapsed = 0;
   const point = new Vector3();
   const pointer = { x: 0, y: 0, inside: false };
 
@@ -151,9 +155,13 @@ export function createStage(options: StageOptions): Stage {
     film.uniforms.uGrainSize.value = Math.max(1, Math.round(ratio));
     orbit.setAspect(width / height);
     backdrop.resize(width, height);
+    guard.resize(width, height, ratio);
   };
 
-  const refreshFilm = (): void => film.setPalette(inverted ? invertPalette(palette) : palette);
+  const refreshFilm = (): void => {
+    film.setPalette(inverted ? invertPalette(palette) : palette);
+    guard.setPlate(film.uniforms.uEmissive.value);
+  };
 
   const setReducedMotion = (reduced: boolean): void => {
     backdrop.still = reduced;
@@ -261,20 +269,21 @@ export function createStage(options: StageOptions): Stage {
     setReducedMotion,
     update(dt) {
       if (stale || devicePixelRatio !== deviceRatio) resize();
-      const elapsed = Math.min(0.1, Math.max(0, dt)); // al volver de otra pestaña no hay salto
+      elapsed = Math.min(0.1, Math.max(0, dt)); // al volver de otra pestaña no hay salto
       orbit.update(elapsed);
       backdrop.clearForces();
       for (const attractor of attractors) pushAttractor(attractor);
       pushPointer();
       backdrop.update(elapsed);
     },
-    render: () => renderer.render(scene, camera),
+    render: () => guard.render(scene, camera, elapsed),
     resize,
     dispose() {
       listeners.abort();
       observer.disconnect();
       orbit.detach();
       backdrop.dispose();
+      guard.dispose();
       renderer.dispose();
     },
   };

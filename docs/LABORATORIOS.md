@@ -10,7 +10,7 @@ Ficha de cada laboratorio: qué se juega, qué se ve, qué se oye y qué se mide
 - **Ver:** cada péndulo da una oscilación más que su vecino por ciclo, y de ahí salen serpientes y espirales. Al cruzar el umbral cambia de color. Un disco gira una vuelta por ciclo y registra el ángulo de todos: el dibujo es la partitura.
 - **Oír:** cada cruce es una nota; el más largo es el más grave.
 - **Medir:** energía, notas y avance del ciclo.
-- **Cuidados:** solo se tiñe el centro de cada lenteja, con entrada suave y como mucho una vez cada 0.4 s, así que no destella aunque haya decenas de cruces por segundo. Suenan hasta 28 notas por segundo; el contador cuenta todos los cruces. La gravedad se imanta a la Luna, Marte, la Tierra y Júpiter.
+- **Cuidados:** solo se tiñe el centro de cada lenteja, con entrada suave y como mucho una vez cada 0.4 s. Donde se cruzan muchas lentejas, el escenario frena los cambios de luz para que no destelle: ahí se ven sobre un velo tenue y con el tinte más suave. Suenan hasta 28 notas por segundo; el contador cuenta todos los cruces. La gravedad se imanta a la Luna, Marte, la Tierra y Júpiter.
 
 ### Atlas del caos
 
@@ -27,7 +27,7 @@ Ficha de cada laboratorio: qué se juega, qué se ve, qué se oye y qué se mide
 - **Ver:** un contorno tenue sigue la cinemática ideal y el carro sólido sigue la física. Las ruedas se tiñen al resbalar.
 - **Oír:** un motor por rueda y el chirrido del deslizamiento.
 - **Medir:** giro ideal y real, reparto del peso, si resbala o se volcó.
-- **Cuidados:** el tinte de cada rueda entra y sale en rampa, con histéresis y como mucho tres veces por segundo. Si el contorno se aleja más de 5 m, vuelve a salir desde el carro; si el carro pasa 6 s volcado, se reinicia con los mismos mandos (con un centro de masa muy alto puede volver a volcar). Las ruedas y el suelo se tocan en un punto: una loma puede asomar entre ellos y un golpe fuerte hunde una esquina del chasis hasta unos 0.22 m por un momento, sobre todo con la gravedad de Júpiter y 50 kg.
+- **Cuidados:** el tinte de cada rueda entra y sale en rampa, con histéresis y como mucho tres veces por segundo. Con las ruedas a tope el suelo pasa muy deprisa, y el escenario suaviza sus cambios de luz. Si el contorno se aleja más de 5 m, vuelve a salir desde el carro; si el carro pasa 6 s volcado, se reinicia con los mismos mandos (con un centro de masa muy alto puede volver a volcar). Las ruedas y el suelo se tocan en un punto: una loma puede asomar entre ellos y un golpe fuerte hunde una esquina del chasis hasta unos 0.22 m por un momento, sobre todo con la gravedad de Júpiter y 50 kg.
 
 ### Cuerpos y choques
 

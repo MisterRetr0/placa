@@ -8,7 +8,7 @@ Placa está hecha de piezas sueltas. Puedes usar la suite completa o llevarte un
 
 ## Probarla
 
-:C El laboratorio de Péndulos todavía destella por encima del tope. Las cifras están en [docs/RENDIMIENTO.md](docs/RENDIMIENTO.md#pendiente-destellos-en-péndulos).
+:C Las luces que parpadean pueden hacer daño. Los destellos generales ya quedan bajo el tope en las [mediciones](docs/RENDIMIENTO.md#destellos-en-los-seis-laboratorios), pero el destello rojo saturado todavía no se ha medido. Si tienes epilepsia fotosensible, no uses Placa aún.
 
 ```bash
 git clone https://github.com/misterretr0/placa.git

@@ -15,6 +15,7 @@ import {
 } from '@placa/render';
 import { OneFactor, SphereGeometry, SrcColorFactor, Vector3 } from 'three';
 import { gridLayout } from '../packages/render/src/backdrop.ts';
+import { FLASH_BRAKE } from '../packages/render/src/flash-guard.ts';
 
 const palettes = Object.values(PALETTES);
 
@@ -204,5 +205,30 @@ describe('lienzo', () => {
     expect(cappedPixelRatio(390, 844, 3, 2)).toBe(2);
     expect(cappedPixelRatio(1440, 900, 2, 2)).toBeLessThan(1.6);
     expect(cappedPixelRatio(3840, 2160, 1, 2)).toBe(1); // nítido aunque sea enorme
+  });
+});
+
+describe('freno de destellos', () => {
+  // Lo que se ve se mide con scripts/measure-flashes.mjs; esto cuida que nadie rompa la cuenta.
+  it('una zona frenada no puede apartarse tanto como para destellar', () => {
+    // WCAG 2.3.1: un destello necesita que la luminancia cambie 0.1 : )
+    expect(FLASH_BRAKE.towardBody + FLASH_BRAKE.towardBackground).toBeLessThan(0.1);
+    expect(FLASH_BRAKE.turn).toBeLessThan(0.1);
+  });
+
+  it('frena del todo antes de los tres destellos por segundo', () => {
+    // A seis vueltas parejas por segundo, la cuenta que olvida con exp(-t) se queda cerca de 6.
+    let turns = 0;
+    let least = Infinity;
+    for (let i = 0; i < 60; i++) {
+      turns *= Math.exp(-1 / 6);
+      if (i > 30) least = Math.min(least, turns);
+      turns += 1;
+    }
+    expect(least).toBeGreaterThan(FLASH_BRAKE.busy);
+    // Y no molesta a lo que solo destella una vez por segundo.
+    let slow = 0;
+    for (let i = 0; i < 60; i++) slow = slow * Math.exp(-1 / 2) + 1;
+    expect(slow).toBeLessThan((FLASH_BRAKE.calm + FLASH_BRAKE.busy) / 2);
   });
 });

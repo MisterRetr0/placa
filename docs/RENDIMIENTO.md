@@ -272,31 +272,92 @@ Ultra no es para esta gráfica: forzado a mano da unos 13 cuadros por segundo a 
 
 En la integrada el automático no prueba ultra.
 
+## Destellos en los seis laboratorios
+
+Medido el 2026-12-26 con `scripts/measure-flashes.mjs` en la RTX 4050, nivel medio, 1440×900, 6 s por placa y una sola corrida por caso. La cifra es la parte del peor recuadro que destella a la vez, y el tope es 25 %. Pasan las 230 mediciones. Se hicieron con el promedio del freno a resolución completa; la versión final lo lleva a media resolución y se comprobó después, más abajo. Las cifras de arriba en Atlas y Cuerpos son de antes del freno de destellos.
+
+| Laboratorio | Mandos                                                            | La peor de las diez placas (%) |
+| ----------- | ----------------------------------------------------------------- | ------------------------------ |
+| Péndulos    | De fábrica                                                        | 0.2                            |
+| Péndulos    | Extremo                                                           | 4.0                            |
+| Péndulos    | Extremo, Umbral 15°                                               | 4.7                            |
+| Péndulos    | Extremo, Umbral -15°                                              | 5.2                            |
+| Péndulos    | Extremo, Tinte 1.5 s                                              | 8.6                            |
+| Péndulos    | 8 péndulos, Tiempo 2×, Gravedad 25                                | 0.1                            |
+| Carro       | De fábrica                                                        | 0.0                            |
+| Carro       | Ruedas 3 y 2.5 m/s, Relieve 0.5 m, Gravedad 25                    | 0.1                            |
+| Carro       | Ruedas 3 y -3 m/s, Tiempo 2×                                      | 3.5                            |
+| Carro       | Ruedas 3 y 2.5, Relieve 0.5, Gravedad 25, 2×                      | 0.1                            |
+| Cimática    | De fábrica, y lo mismo en CPU                                     | 0.0                            |
+| Cimática    | Fuerza 50 g, 80 Hz, Grosor 0.7 mm, 2×, «Esparcir»; también en CPU | 0.0                            |
+| Cimática    | Fuerza 50 g, 2000 Hz, 2×, «Esparcir»                              | 0.0                            |
+| Frasco      | De fábrica                                                        | 0.1                            |
+| Frasco      | Atracción 2.5, Estela 6, 2×                                       | 0.1                            |
+| Frasco      | Atracción 2.5, Estela 0.5, 2×                                     | 0.0                            |
+| Atlas       | De fábrica                                                        | 0.1                            |
+| Atlas       | 12 gemelos, 2×                                                    | 0.1                            |
+| Atlas       | 12 gemelos, 2×, Aumento 256×                                      | 0.1                            |
+| Cuerpos     | De fábrica                                                        | 0.2                            |
+| Cuerpos     | Tamaño 0.34 m, 2×, «Lanzar»                                       | 0.4                            |
+
+Péndulos pasaba del tope, y Carro también con las ruedas a tope: con reloj simulado a 144 cuadros por segundo, 4 s por placa, dio hasta 96.5 % en Radiografía invertida. La causa y el arreglo están en [DECISIONES.md](DECISIONES.md). Así quedó Péndulos, placa por placa:
+
+| Placa                    | De fábrica, antes (%) | De fábrica, ahora (%) | Extremo, antes (%) | Extremo, ahora (%) |
+| ------------------------ | --------------------- | --------------------- | ------------------ | ------------------ |
+| Radiografía              | 21.8                  | 0.0                   | 51.2               | 0.0                |
+| Histología               | 70.6                  | 0.1                   | 93.2               | 1.6                |
+| Fluorescencia            | 11.6                  | 0.0                   | 39.8               | 0.0                |
+| Plata                    | 71.9                  | 0.0                   | 91.5               | 2.1                |
+| Diatomea                 | 69.3                  | 0.0                   | 90.4               | 0.1                |
+| Radiografía, invertida   | 76.3                  | 0.1                   | 94.3               | 4.0                |
+| Histología, invertida    | 1.5                   | 0.0                   | 26.9               | 0.0                |
+| Fluorescencia, invertida | 61.6                  | 0.2                   | 87.1               | 2.8                |
+| Plata, invertida         | 23.0                  | 0.0                   | 51.3               | 0.0                |
+| Diatomea, invertida      | 16.4                  | 0.0                   | 46.9               | 0.0                |
+
+De fábrica: `node scripts/measure-flashes.mjs --lab=pendulos --seconds=6`. Extremo: lo mismo con `--set=Cantidad:32 --set=Tinte:0.2 --set=Gravedad:25 --set=Ángulo:60 --set=Tiempo:2`.
+
+El guion mide cambios de luz. El destello rojo saturado, que la WCAG cuenta aparte, no se comprobó.
+
+### Con la versión final del freno
+
+Después de esa tabla el promedio pasó a media resolución, y lo frenado dejó de subir de color al aclararse. Se repitieron los casos que más daban, con corridas cortas de una placa (derecha e invertida), empezando con la gráfica por debajo de 70 °C. Pasan las 76.
+
+| Laboratorio | Mandos                                     | Placas miradas | La peor (%) |
+| ----------- | ------------------------------------------ | -------------- | ----------- |
+| Péndulos    | De fábrica                                 | Las diez       | 0.2         |
+| Péndulos    | Extremo                                    | Las diez       | 5.0         |
+| Péndulos    | Extremo, Tinte 1.5 s                       | Las diez       | 5.8         |
+| Péndulos    | Extremo, Umbral 15°                        | Cuatro         | 3.5         |
+| Péndulos    | Extremo, Umbral -15°                       | Seis           | 4.8         |
+| Carro       | Ruedas 3 y -3 m/s, Tiempo 2×               | Las diez       | 3.1         |
+| Carro       | Ruedas 3 y 2.5, Relieve 0.5, Gravedad 25   | Las diez       | 0.1         |
+| Cimática    | Fuerza 50 g, 80 Hz, Grosor 0.7, 2×, WebGPU | Cuatro         | 0.0         |
+| Frasco      | Atracción 2.5, Estela 6, 2×                | Cuatro         | 0.1         |
+| Atlas       | 12 gemelos, 2×, Aumento 256×               | Cuatro         | 0.0         |
+| Cuerpos     | Tamaño 0.34 m, 2×, «Lanzar»                | Cuatro         | 0.7         |
+
+Péndulos extremo pasa también en los otros niveles, mirado solo en Radiografía: su placa invertida da 3.4 % en bajo, 4.3 % en alto y 4.4 % en ultra.
+
+En algunas corridas la gráfica llegó a 77-81 °C y la pantalla se miró a unos 75-90 cuadros por segundo en vez de 130-140.
+
+### Lo que cuesta
+
+Péndulos en la RTX 4050, sin esperar al refresco, la mejor de dos corridas, en milisegundos por cuadro:
+
+| Nivel y pantalla | Sin freno | Con freno |
+| ---------------- | --------- | --------- |
+| Ultra, 1440×900  | 7.26      | 3.31      |
+| Ultra, 1920×1080 | 10.64     | 5.83      |
+| Alto, 1920×1080  | 3.56      | 4.61      |
+| Medio, 1440×900  | 9.79      | 5.90      |
+| Medio, 1920×1080 | 6.86      | 4.30      |
+| Medio, 390×844   | 1.00      | 1.23      |
+
+Estas cifras no sirven para decir cuánto cuesta el freno, ni que acelere nada: había otros programas usando el equipo, y la temperatura no se vigiló y pudo limitar la gráfica. Solo dicen que el costo no sobresale del ruido. Falta repetirlas con el equipo libre y frío. En la gráfica Intel, el nivel alto sí perdía cuadros con el promedio a resolución completa (76.1 a 59.6 por segundo en 1440×900, una corrida); con la versión final no se midió.
+
 ## Sin comprobar
 
 - Teléfonos reales: 390×844 es el tamaño emulado en el portátil, con densidad 1.
 - Pantallas de 60 Hz: el automático solo se probó ahí con una pantalla simulada (`tests/quality.test.ts`).
 - Firefox y Safari.
-
-## Pendiente: destellos en Péndulos
-
-:C Péndulos pasa del tope de destellos. Si la luz que parpadea te afecta, no abras ese laboratorio todavía.
-
-Medido con `scripts/measure-flashes.mjs` en la RTX 4050, nivel medio, 1440×900, 6 s por placa y una sola corrida. El tope es 25 % del recuadro destellando a la vez.
-
-| Placa                    | De fábrica (%) | Mandos extremos (%) |
-| ------------------------ | -------------- | ------------------- |
-| Radiografía              | 21.8           | 51.2                |
-| Histología               | 70.6           | 93.2                |
-| Fluorescencia            | 11.6           | 39.8                |
-| Plata                    | 71.9           | 91.5                |
-| Diatomea                 | 69.3           | 90.4                |
-| Radiografía, invertida   | 76.3           | 94.3                |
-| Histología, invertida    | 1.5            | 26.9                |
-| Fluorescencia, invertida | 61.6           | 87.1                |
-| Plata, invertida         | 23.0           | 51.3                |
-| Diatomea, invertida      | 16.4           | 46.9                |
-
-De fábrica: `node scripts/measure-flashes.mjs --lab=pendulos --seconds=6`. Extremo: lo mismo con `--set=Cantidad:32 --set=Tinte:0.2 --set=Gravedad:25 --set=Ángulo:60 --set=Tiempo:2`.
-
-Faltan las medidas de Carro, Cimática y Frasco.

@@ -30,6 +30,8 @@ El escenario no tiene reloj propio. Quien lo usa llama `update(dt)` y `render()`
 
 `createStage` acepta `canvas` (obligatorio), `palette`, `reducedMotion`, `orbit`, `maxPixelRatio` (por defecto 2) y `antialias` (por defecto apagado). Sin `reducedMotion`, sigue a `prefers-reduced-motion`.
 
+`render()` también cuida los destellos. Dibuja la escena en un lienzo aparte, cuenta cuántas veces por segundo cambia de luz cada zona y, donde se acerca a tres destellos, limita cuánto puede apartarse de su promedio. El resto de la imagen pasa intacta. Dos límites: no vigila el destello rojo saturado, y en una gráfica que no pueda dibujar en medio flotante no actúa y lo avisa en la consola. No sustituye medir con `scripts/measure-flashes.mjs`.
+
 ## Cámara
 
 La cámara orbital (`stage.orbit`) se arrastra, se acerca con la rueda o dos dedos y respeta sus límites. Para pasar de una escena a otra, `setPose` la coloca de golpe, con límites nuevos, y olvida los gestos a medias. Lo que falte vuelve a los valores de fábrica.
