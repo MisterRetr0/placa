@@ -2,6 +2,12 @@
 
 Una entrada por decisión que cueste deshacer. La más reciente arriba. Formato: qué, por qué, qué se descartó.
 
+## 2026-12-26. Se publica por versiones desde el cierre de la fase 2
+
+**Qué.** La suite sale en GitHub Pages en cuanto pase el tope de destellos, instalable y usable sin conexión, y cada release la vuelve a publicar. `v0.1.0` es preliminar, con código fuente y la web compilada en zip; cada fase cerrada suma una versión menor (fase 3, `v0.2.0`; 4, `v0.3.0`; 5, `v0.4.0`; 6, `v0.5.0`). Los instaladores, sin firma y con sumas SHA-256, salen en `v0.9.0`, y `v1.0.0` tras la revisión final. Solo se publica con el CI en verde y los destellos bajo el tope. Electron y Tauri se comparan con una prueba real antes de elegir.
+**Por qué.** Así se usa y se prueba en otros equipos sin esperar a tener todo.
+**Descartado.** Guardar la publicación para las fases 7 y 8.
+
 ## 2026-12-25. Los cuerpos chocan con Rapier, en su versión determinista
 
 **Qué.** `RigidWorld` (`@placa/physics`) usa `@dimforge/rapier3d-deterministic-compat` 0.21 (Apache-2.0). El motor se baja con `import()` solo al crear un mundo; el WASM va dentro del JavaScript, así que funciona igual en Node y en Vite sin configurar nada. Paso fijo de 1/120 s.
